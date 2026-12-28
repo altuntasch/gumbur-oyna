@@ -21,7 +21,7 @@
       const len = ac.sampleRate; noise = ac.createBuffer(1, len, len); const d = noise.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
       mz = G.Muzik.kur(ac, mus); if (calan != null) mz.cal(calan, ac.currentTime + .15); mz.magara(icerde); timer = setInterval(tick, 40); ac.resume().catch(() => {});
     },
-    set(o) { Object.assign(on, o); if (ac) { kanal(); mus.gain.value = on.m ? .5 : 0; sfx.gain.value = on.s ? .6 : 0; } },
+    set(o) { Object.assign(on, o); if (ac) { kanal(); mus.gain.value = on.m ? .5 * on.m ** 1.5 : 0; sfx.gain.value = on.s ? .6 * on.s ** 1.5 : 0; } },
     pause(p) { if (sus) p ? sus.pause() : kanal(); son = [0, 0]; if (ac) p ? ac.suspend().catch(() => {}) : ac.resume().catch(() => {}); },
     music(k) { k = String(k); if (calan === k) return; calan = k; if (mz) mz.cal(k, ac.currentTime + .15); },
     magara(v) { icerde = v; if (mz) mz.magara(v); }, // mağarada davullar susar, yankı büyür

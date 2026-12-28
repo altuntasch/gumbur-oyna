@@ -28,7 +28,7 @@
     [...s].forEach((h, i) => { const f = F[h]; if (!f) return; f.forEach((r, y) => { for (let x = 0; x < 5; x++) if (r >> 4 - x & 1) N.push([1 + i * 6 + x, 3 + y]); }); const e = EK[h]; if (e) for (let x = 0; x < 5; x++) { if (e[1] >> 4 - x & 1) N.push([1 + i * 6 + x, 1]); if (e[2] >> 4 - x & 1) N.push([1 + i * 6 + x, 10]); } });
     c.fillStyle = '#0a080f'; for (const [x, y] of N) c.fillRect((x - 1) * b, (y - 1) * b, 3 * b, 3 * b); c.fillStyle = col; for (const [x, y] of N) c.fillRect(x * b, y * b, b, b); return onb[k] = v;
   }
-  const buyuk = s => s.toLocaleUpperCase('tr').replace(/[ÂÎÛ]/g, q => 'AIU'['ÂÎÛ'.indexOf(q)]);
+  const buyuk = s => G.Dil.buyuk(s).replace(/[ÂÎÛ]/g, q => 'AIU'['ÂÎÛ'.indexOf(q)]);
   // piksel koordinatında yazar; hiza: 0 sol, .5 orta, 1 sağ
   M.yaz = (c, s, x, y, col = '#fff6dc', b = 1, hiza = 0) => { const v = levha(buyuk(s), col, b); c.drawImage(v, Math.round(x - v.width * hiza), Math.round(y)); return v.width; };
   // dünya koordinatında, o anki dönüşümle
@@ -42,14 +42,14 @@
     for (const X of [x + 3, x + w - 5]) for (const Y of [y + 3, y + h - 6]) { R('#2a140e', X, Y, 2, 2); R('#e8c890', X, Y, 1, 1); }
   }
   const cubuk = (c, x, y, w, k, a, b) => { c.fillStyle = '#2a140e'; c.fillRect(x, y, w, 6); c.fillStyle = '#3a2218'; c.fillRect(x + 1, y + 1, w - 2, 4); const n = Math.round((w - 2) * Math.max(0, Math.min(1, k))); c.fillStyle = a; c.fillRect(x + 1, y + 1, n, 4); c.fillStyle = b; c.fillRect(x + 1, y + 1, n, 1); };
-  M.tahta = tahta; const say = n => String(n).replace(/\B(?=(\d{3})+$)/g, '.'); let gPuan = 0, zip = {}; // gPuan: sayaç gibi dönen puan
+  M.tahta = tahta; const say = n => String(n).replace(/\B(?=(\d{3})+$)/g, G.Dil.k === 'en' ? ',' : '.'); let gPuan = 0, zip = {}; // gPuan: sayaç gibi dönen puan
   // o: { can, enCok, hak, puan, kat, katT, yem, kota, gun, guc: [[ad, oran, renk]], dev: [ad, can, enÇok], ipucu, ipY, sol, sag, ust, t, kare(ad, x, y, soluk) }
   M.pano = (c, o) => {
     c.save(); c.setTransform(1, 0, 0, 1, 0, 0); const L = o.sol, Y = o.ust, zp = (k, v) => { const z = zip[k] || (zip[k] = { v, t: -9 }); if (z.v !== v) { z.v = v; z.t = o.t; } const d = o.t - z.t; return d >= 0 && d < .3 ? -Math.round(Math.sin(d / .3 * Math.PI) * 3) : 0; };
     if (o.puan < gPuan || o.puan - gPuan > 60000) gPuan = o.puan; gPuan += Math.ceil((o.puan - gPuan) * .16);
     // sol levha: Zobu kaç canı kaldı, kalpler, erzak
     const W = 126, H = o.yem == null ? 28 : 53; tahta(c, L, Y, W, H); o.kare('g-yuz', L + 15, Y + 25 + zp('hak', o.hak)); M.yaz(c, 'x' + o.hak, L + 28, Y + 9, '#fff6dc'); for (let i = 0; i < o.enCok; i++) o.kare('g-kalp' + (i < o.can ? 1 : 0), L + 58 + i * 17, Y + 21 + (i === o.can || i === o.can - 1 ? zp('can', o.can) : 0));
-    if (o.yem != null) { const y = Y + 28, tam = o.yem >= o.kota; o.kare('g-canta', L + 15, y + 23 + zp('yem', o.yem)); M.yaz(c, tam ? 'Yemek tamam' : 'Yemek ' + o.yem + '/' + o.kota, L + 30, y - 1, tam ? '#ffd070' : '#fff6dc'); cubuk(c, L + 30, y + 13, W - 38, o.yem / o.kota, tam ? '#ffb43c' : '#e8622c', tam ? '#ffeaa0' : '#ffb07a'); }
+    if (o.yem != null) { const y = Y + 28, tam = o.yem >= o.kota; o.kare('g-canta', L + 15, y + 23 + zp('yem', o.yem)); M.yaz(c, tam ? G.Dil.s('Yemek tamam') : G.Dil.s('Yemek {0}/{1}', o.yem, o.kota), L + 30, y - 1, tam ? '#ffd070' : '#fff6dc'); cubuk(c, L + 30, y + 13, W - 38, o.yem / o.kota, tam ? '#ffb43c' : '#e8622c', tam ? '#ffeaa0' : '#ffb07a'); }
     // sağ levha: puan, çarpan, güneş taşları
     const pt = say(gPuan), pw = Math.max(74, M.en(pt) * 2 + 14), X = o.sag - pw, ph = o.yem == null ? 28 : 44; tahta(c, X, Y, pw, ph); M.yaz(c, pt, o.sag - 6, Y + 1, '#ffd878', 2, 1); if (o.yem != null) for (let i = 0; i < 3; i++) o.kare('g-gunes' + (i < o.gun ? 1 : 0), o.sag - 53 + i * 20, Y + 41 + (i === o.gun - 1 ? zp('gun', o.gun) : 0));
     if (o.kat > 1) { const y = Y + ph + (o.kose ? 0 : 3), S = o.sag - (o.kose || 0); M.yaz(c, 'x' + o.kat, S - 4, y, ['', '', '#ffe0a0', '#ffb050', '#ff7a5a'][o.kat], 3, 1); cubuk(c, S - 40, y + 38, 38, o.katT, '#ffb43c', '#ffeaa0'); }
