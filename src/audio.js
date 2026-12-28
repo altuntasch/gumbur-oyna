@@ -1,20 +1,31 @@
 // GÜMBÜR — ses efektleri, tamamen kodla. Müzik muzik.js içinde.
 (function (G) {
-  let ac, master, mus, sfx, noise, timer, calan = null, mz = null, on = { m: true, s: true };
+  let ac, master, mus, sfx, noise, timer, calan = null, mz = null, on = { m: true, s: true }, icerde = false, sus = null, son = [0, 0], donuk = false;
+  // iPhone web sesini zil sesi sayar, sessiz modda keser. Oyun kendini "medya" diye tanıtır; eski iOS için aynı işi sessizce dönen bir ses öğesi yapar
+  const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+  function kanal() {
+    const ac_ = on.m || on.s; try { if (navigator.audioSession) navigator.audioSession.type = ac_ ? 'playback' : 'ambient'; } catch (e) { }
+    if (!IOS) return; if (!ac_) { if (sus) sus.pause(); return; }
+    if (!sus) { const n = 8000, b = new DataView(new ArrayBuffer(44 + n)), y = (i, s) => [...s].forEach((h, k) => b.setUint8(i + k, h.charCodeAt(0))); y(0, 'RIFF'); b.setUint32(4, 36 + n, true); y(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, n, true); b.setUint32(28, n, true); b.setUint16(32, 1, true); b.setUint16(34, 8, true); y(36, 'data'); b.setUint32(40, n, true); for (let i = 0; i < n; i++) b.setUint8(44 + i, 128); sus = new Audio(URL.createObjectURL(new Blob([b.buffer], { type: 'audio/wav' }))); sus.loop = true; sus.setAttribute('playsinline', ''); }
+    if (sus.paused) { const p = sus.play(); if (p) p.catch(() => { }); }
+  }
   const N = n => 440 * Math.pow(2, (n - 69) / 12);
   const S = G.Audio = {
+    // her dokunuşta çağrılır: ses kapalı kaldıysa açar, donduysa baştan kurar
     start() {
+      kanal(); if (ac && (donuk || ac.state === 'closed')) { clearInterval(timer); ac.close().catch(() => {}); ac = mz = null; } donuk = false; son = [0, 0];
       if (ac) { if (ac.state !== 'running') ac.resume().catch(() => {}); return; }
       const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
       ac = new C(); master = ac.createDynamicsCompressor(); master.threshold.value = -14; master.connect(ac.destination);
       mus = ac.createGain(); sfx = ac.createGain(); mus.connect(master); sfx.connect(master); S.set(on);
       const len = ac.sampleRate; noise = ac.createBuffer(1, len, len); const d = noise.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-      mz = G.Muzik.kur(ac, mus); if (calan != null) mz.cal(calan, ac.currentTime + .15); timer = setInterval(tick, 40); ac.resume().catch(() => {});
+      mz = G.Muzik.kur(ac, mus); if (calan != null) mz.cal(calan, ac.currentTime + .15); mz.magara(icerde); timer = setInterval(tick, 40); ac.resume().catch(() => {});
     },
-    set(o) { Object.assign(on, o); if (ac) { mus.gain.value = on.m ? .5 : 0; sfx.gain.value = on.s ? .6 : 0; } },
-    pause(p) { if (ac) p ? ac.suspend().catch(() => {}) : ac.resume().catch(() => {}); },
+    set(o) { Object.assign(on, o); if (ac) { kanal(); mus.gain.value = on.m ? .5 : 0; sfx.gain.value = on.s ? .6 : 0; } },
+    pause(p) { if (sus) p ? sus.pause() : kanal(); son = [0, 0]; if (ac) p ? ac.suspend().catch(() => {}) : ac.resume().catch(() => {}); },
     music(k) { k = String(k); if (calan === k) return; calan = k; if (mz) mz.cal(k, ac.currentTime + .15); },
-    magara(v) { if (mz) mz.magara(v); }, // mağarada davullar susar, yankı büyür
+    magara(v) { icerde = v; if (mz) mz.magara(v); }, // mağarada davullar susar, yankı büyür
+    durum: () => ({ ac: ac ? ac.state : 'yok', t: ac ? ac.currentTime : 0, sus: !!sus && !sus.paused, donuk }),
     play(k, o = {}) { if (ac && on.s && FX[k]) FX[k](ac.currentTime, o); },
   };
   function tone(t, f, d, v, type = 'sine', to, dst = sfx, at = .004) { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(Math.max(20, to), t + d); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + at); g.gain.exponentialRampToValueAtTime(.0008, t + d); o.connect(g); g.connect(dst); o.start(t); o.stop(t + d + .02); }
@@ -56,5 +67,8 @@
     hik: t => { tone(t, 300, .09, .4, 'triangle', 900); hiss(t + .07, .05, .2, 1800); },
     gegir: t => { for (let i = 0; i < 15; i++) tone(t + i * .043, 105 - i * 2.4 + (i & 1) * 26, .06, .42 * (1 - i / 22), 'sawtooth', 62); hiss(t, .65, .22, 240, 1.4, 'bandpass', 120); },
   };
-  function tick() { if (!ac || ac.state !== 'running') return; mz.bekle(ac.currentTime + .05); if (on.m) mz.adim(ac.currentTime + .22, 8); else mz.bekle(ac.currentTime + .22); }
+  function tick() {
+    if (!ac || ac.state !== 'running') return; const w = performance.now(); if (ac.currentTime !== son[0] || !son[1]) son = [ac.currentTime, w]; else if (w - son[1] > 1500 && !document.hidden) donuk = true; // iOS bazen "çalışıyor" der ama saat durur
+    mz.bekle(ac.currentTime + .05); if (on.m) mz.adim(ac.currentTime + .22, 8); else mz.bekle(ac.currentTime + .22);
+  }
 })(globalThis.GB = globalThis.GB || {});

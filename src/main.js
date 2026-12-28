@@ -76,6 +76,7 @@
     for (const id in TB) $('#' + id).classList.toggle('dn', !!tch[TB[id]]);
   }
   for (const ev of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) document.addEventListener(ev, readTouches, { passive: false });
+  for (const ev of ['touchend', 'pointerup', 'click']) addEventListener(ev, () => S.start(), { capture: true, passive: true }); // iPhone sese parmak kalkınca izin verir
   addEventListener('pointerdown', () => { S.start(); document.body.classList.remove('klv'); }); addEventListener('contextmenu', e => e.preventDefault());
   let padWas = {};
   function readInput() {
