@@ -147,14 +147,22 @@
     orumcek: (e, t) => 'y' + (e.act === 'in' ? 0 : say(4, t * (e.act ? 2.4 : .8) + e.id * .3)), kurbaga: (e, t) => e.act === 'hop' ? 'j0' : e.act === 'warn' ? 'h0' : 'y' + say(2, t * 1.1 + e.id * .3), paytak: (e, t) => e.act === 'run' ? 'k' + say(2, t * 5) : 'y' + (e.act ? 0 : say(4, e.x * e.face / 34)),
     asirgan: (e, t) => e.act === 'hop' ? 'y2' : e.act === 'kac' ? 'y' + say(8, e.x * e.face / 96) : 'k0', korbocek: (e, t) => e.act === 'warn' ? 'k' + say(2, t * (2 + e.t * 5)) : 'y' + say(6, e.x * e.face / 40),
   };
+  // ters geçirilmiş toprak tencere: kimi hayvan Gonca'nın mutfağından kapmış. x, y: tencerenin ağzının ortası
+  const TEN = ['.......11111.......', '......1444331......', '...11111111111111..', '..1244443333333221.', '..1244433333332221.', '.124444333333332221', '.115555555555555511', '.124443333333322221', '.124433333333322221', '1666666666666666661', '.11111111111111111.'], TENC = ['#2a140e', '#8a3a1e', '#c0602e', '#e89a5a', '#f0d8a0', '#a84c26'];
+  let ten = null; M.tencere = (c, x, y) => {
+    if (!ten) { ten = document.createElement('canvas'); ten.width = 19; ten.height = TEN.length; const q = ten.getContext('2d'); TEN.forEach((r, j) => [...r].forEach((h, i) => { if (h !== '.') { q.fillStyle = TENC[h - 1]; q.fillRect(i, j, 1, 1); } })); }
+    const m = c.getTransform(); c.save(); if (Math.abs(m.b) < 1e-3) { c.setTransform(1, 0, 0, 1, Math.round(m.a * x + m.e - 9.5), Math.round(m.d * y + m.f) - TEN.length); c.drawImage(ten, 0, 0); } else c.drawImage(ten, x - 19, y - TEN.length * 2, 38, TEN.length * 2); c.restore();
+  };
+  const BAS = { pit: [32, -84], boga: [44, -66], kurbaga: [26, -70], tuk: [20, -92], paytak: [6, -86] };
   const yildiz = (c, x, y, w) => { for (let i = 0; i < 5; i++) { const a = A.time * 3.4 + i * 1.257, X = Math.round((x + Math.cos(a) * w) / 2) * 2, Y = Math.round((y + Math.sin(a) * 7) / 2) * 2; c.fillStyle = Math.sin(a) < 0 ? '#c4781e' : '#ffe07a'; c.fillRect(X - 2, Y - 4, 4, 8); c.fillRect(X - 4, Y - 2, 8, 4); } };
   D.enemy = (c, e) => {
     const q = CAN[e.type], z = M.zone(e.x), sr = e.st !== 'act', t = A.time; let f = 'y0';
     if (HAL[e.type]) f = sr ? 's0' : HAL[e.type](e, t); else if (e.type === 'balik') f = sr ? 's' : e.vy < 0 ? 'a' : 'd'; else if (sr) f = 's0'; else if (e.type === 'tuk') f = e.t < .3 ? 't0' : 'y' + say(4, t * .9 + e.id * .3); else if (e.type === 'uc') f = e.act === 'swoop' ? 'd0' : 'y' + say(8, t * (e.act === 'aim' ? 4.5 : 1.9) + e.id * .3); else if (e.type === 'boga' && (e.act === 'run' || e.act === 'warn')) f = 'k' + (e.act === 'warn' ? 0 : say(6, t * 3.6)); else if (e.act !== 'rest') f = 'y' + say(8, e.x * e.face / q[2]);
     if (e.type === 'orumcek' && !sr) { const x = Math.round(e.x / 2) * 2, y1 = Math.round((e.y - e.h + 4) / 2) * 2, tv = L.ceil[Math.floor(e.x / T)] * T || y1 - 900; c.fillStyle = '#2a140e'; c.fillRect(x - 2, tv, 6, y1 - tv); c.fillStyle = '#e8e0f0'; c.fillRect(x, tv, 2, y1 - tv); }
+    if (e.kiz && !sr && Math.floor(t * 3 + e.id) % 3 === 0) A.puff(c, e.x + (e.face || 1) * 20, e.y - e.h - 12, 9, '#ff8a6a', .4);
     c.save(); c.translate(e.x, e.y + 2 + (sr ? 0 : q[1])); if (e.st === 'fly') { c.translate(0, -e.h / 2); c.rotate(e.spin * .8); c.translate(0, e.h / 2); } else if (e.sl) c.rotate(don(e.sl));
-    if (e.st === 'stun') { if (e.stun < 1) c.translate(Math.sin(t * 46) * 2, 0); const s = e.sqv || 0; c.scale(1 + s * .16, 1 - s * .3); } else if (e.act === 'warn') c.translate(Math.sin(t * 50) * 1.6, 0); if (e.type === 'korbocek' && (e.act === 'warn' || e.fit)) A.glow(c, 0, -80, 40 + 60 * Math.min(1, e.fit || e.t), '#ffb03a', .8);
-    c.scale(e.face || 1, 1); kare(c, z, q[0] + '-' + f); c.restore(); if (e.st === 'stun') yildiz(c, e.x, e.y - e.h - 22, 30);
+    if (e.st === 'stun') { if (e.stun < 1) c.translate(Math.sin(t * 46) * 2, 0); const s = e.sqv || 0; c.scale(1 + s * .16, 1 - s * .3); } else if (e.act === 'warn' || e.sars > 0) c.translate(Math.sin(t * 50) * 1.6, 0); if (e.type === 'korbocek' && (e.act === 'warn' || e.fit)) A.glow(c, 0, -80, 40 + 60 * Math.min(1, e.fit || e.t), '#ffb03a', .8);
+    c.scale(e.face || 1, 1); kare(c, z, q[0] + '-' + f); if (e.kas) M.tencere(c, ...BAS[e.type]); c.restore(); if (e.st === 'stun') yildiz(c, e.x, e.y - e.h - 22, 30);
   };
   D.boss = (c, b) => {
     const t = A.time, sr = b.open > 0 || !!b.dead, y = b.type; let f = 'sersem0';

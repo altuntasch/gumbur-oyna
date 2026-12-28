@@ -6,27 +6,28 @@
   const cl = (v, a, b) => v < a ? a : v > b ? b : v;
   const LIQ = H * T - 78; // sıvı yüzeyi
 
-  // Oynanış hissi ayarları tek yerde
+  // Oynanış hissi ayarları tek yerde. stun en kolay bölümdeki sersemleme süresi, sim.zor ile kısalır
   const K = G.TUNE = {
     run: 430, acc: 3600, dec: 4400, airAcc: 2700, airDec: 1500, iceAcc: 1250, iceDec: 620,
     jump: 1030, cut: 380, gUp: 2650, gApex: 1700, gDown: 3300, fall: 1150,
-    coyote: .1, buffer: .13, atk: .3, hitA: .05, hitB: .19, slam: 1500, inv: 1.4,
-    stun: 4.6, bounce: 1320, spring: 1520,
+    coyote: .1, buffer: .13, atk: .3, hitA: .05, hitB: .19, slam: 1500, inv: 1.2,
+    stun: 3.6, bounce: 1320, spring: 1520,
   };
   const DEF = {
-    pit: { hw: 26, h: 50, v: 70 }, dik: { hw: 32, h: 46, v: 44, spiky: 1 }, uc: { hw: 30, h: 40, fly: 1 },
+    pit: { hw: 26, h: 50, v: 95 }, dik: { hw: 32, h: 46, v: 52, spiky: 1 }, uc: { hw: 30, h: 40, fly: 1 },
     tuk: { hw: 28, h: 64, v: 0 }, boga: { hw: 36, h: 58, v: 50 }, balik: { hw: 22, h: 44, fly: 1 },
     orumcek: { hw: 28, h: 74, fly: 1 }, kurbaga: { hw: 34, h: 62, v: 0 }, paytak: { hw: 26, h: 78, v: 60 }, asirgan: { hw: 28, h: 72, v: 0, zararsiz: 1 }, korbocek: { hw: 34, h: 58, v: 46 },
   };
   // puan: küçük lokma 100, tabak 200, ziyafet 500, dev yemek 2000-5000. Art arda yedikçe çarpan büyür
   const DEGER = G.DEGER = { ...Object.fromEntries('bugday nar mantar elma muz uzum cilek kiraz portakal havuc misir domates patlican lokum cay ayran'.split(' ').map(k => [k, 100])), ...Object.fromEntries('balik simit yumurta karpuz peynir bal ananas corba pilav patates kruvasan kurabiye dondurma krep sosisli taco'.split(' ').map(k => [k, 200])), ...Object.fromEntries('but baklava lahmacun pide doner kebap kofte manti dolma kunefe pizza burger sushi ramen donut pasta'.split(' ').map(k => [k, 500])), devkarpuz: 2000, devdonut: 2000, devpizza: 3000, devburger: 3000, devbaklava: 4000, devdoner: 4000, devbut: 5000, devpasta: 5000 };
-  const KATLAR = [[20, 4], [12, 3], [5, 2]], CANPUAN = G.CANPUAN = 25000, SURE = G.SURE = { biber: 9, pazi: 14, tuy: 16 }, dev_ = k => k.startsWith('dev'), odul_ = k => k.startsWith('o-'); // CANPUAN: her bu kadar puanda bir can
+  const KATLAR = [[20, 4], [12, 3], [5, 2]], CANPUAN = G.CANPUAN = 100000, COKCAN = G.COKCAN = 9, SURE = G.SURE = { biber: 9, pazi: 14, tuy: 16 }, dev_ = k => k.startsWith('dev'), odul_ = k => k.startsWith('o-'); // CANPUAN: bir bölümde her bu kadar puanda bir can. COKCAN: en çok can
 
   const ZD = { kutuk: { hw: 34, h: 74, son: 1 }, kaya: { hw: 42, h: 84, son: 1 }, cali: { hw: 48, h: 62 }, kafa: { hw: 62, h: 92 }, agac: { hw: 26, h: 250 }, gizli: { hw: 30, h: 60, son: 1 }, kup: { hw: 46, h: 98, son: 1 }, totem: { hw: 44, h: 136 }, yuva: { hw: 58, h: 76, son: 1 }, kovan: { hw: 40, h: 104, son: 1 } }; // son: boşalınca kırılıp gider
 
   class Sim {
     constructor(idx, cpIdx = -1, dev = null) { // dev: yarım kalan bölümün kaydı
-      const L = this.L = G.buildStage(idx);
+      const L = this.L = G.buildStage(idx); this.zor = L.sahne ? 0 : Math.min(1, idx / (G.STAGES.length - 1)); // zor: 0 ilk bölüm, 1 son bölüm
+      this.sure = dev ? dev.t == null ? 9999 : dev.t : 0; this.gez = new Uint8Array(Math.ceil(L.W / 8)); if (dev && dev.g) dev.g.forEach(i => { this.gez[i] = 1; }); // sure: rozet için geçen zaman. gez: gezilen 8 karoluk parçalar, kroki bunları açar
       this.t = 0; this.freeze = 0; this.ev = []; this.shots = []; this.score = 0; this.count = 0; this.suns = 0;
       this.combo = 0; this.comboT = 0; this.deaths = 0; this.done = null; this.swing = 0; this.chain = 0; this.chainT = 0; this.hak = Infinity; // hak: kalan can, main.js verir
       this.foods = L.foods.map(f => ({ ...f, r: 40, got: 0, t: 0 }));
@@ -45,21 +46,26 @@
       this.kapilar = L.kapilar.map(k => ({ ...k, es: L.kapilar.findIndex(q => q !== k && q.ad === k.ad) })); this.gec = null; this.dw = 0;
       this.cp = cpIdx; if (dev) { this.count = dev.c; this.suns = dev.s; this.score = dev.p; this.deaths = dev.d; for (const i of dev.y) if (this.foods[i]) { this.foods[i].got = 9; this.foods[i].hidden = false; } dev.z.forEach((n, i) => { const z = this.zulas[i]; if (z) { z.n = Math.min(n, z.yem.length); z.bos = z.n >= z.yem.length; } }); this.cps.forEach((c, i) => { if (i <= cpIdx) c.on = 1; }); }
       const s = this.spawn();
-      this.p = { x: s.x, y: s.y, hw: 20, h: 78, vx: 0, vy: 0, face: 1, ground: true, coy: 0, buf: 0, hbuf: 0, atk: 9, slam: 0, inv: 0, hp: 4, maxHp: 4, ctl: 0, jumping: false, drop: 0, ride: null, dead: 0, run: 0, air: 0, land: 9, ye: 9, tonk: 9, biber: 0, pazi: 0, tuy: 0, cift: 0 };
+      this.p = { x: s.x, y: s.y, hw: 20, h: 78, vx: 0, vy: 0, face: 1, ground: true, coy: 0, buf: 0, hbuf: 0, atk: 9, slam: 0, inv: 0, hp: L.boss ? 4 : 3, maxHp: L.boss ? 4 : 3, ctl: 0, jumping: false, drop: 0, ride: null, dead: 0, run: 0, air: 0, land: 9, ye: 9, tonk: 9, biber: 0, pazi: 0, tuy: 0, cift: 0 };
       this.safe = { x: s.x, y: s.y };
       if (L.boss) this.mkBoss(L.boss);
     }
     spawn() { if (this.cp >= 0) return this.cps[this.cp]; const L = this.L; const x = (L.boss ? 5 : 2.5) * T; return { x, y: L.gy(x) }; }
     // ateş taşında yazılan yarım bölüm kaydı
-    durum() { const n = this.L.foods.length; return { i: this.L.idx, cp: this.cp, c: this.count, s: this.suns, p: this.score, d: this.deaths, y: this.foods.slice(0, n).map((f, i) => f.got ? i : -1).filter(i => i >= 0), z: this.zulas.map(z => z.n) }; }
+    durum() { const n = this.L.foods.length; return { i: this.L.idx, cp: this.cp, c: this.count, s: this.suns, p: this.score, d: this.deaths, y: this.foods.slice(0, n).map((f, i) => f.got ? i : -1).filter(i => i >= 0), z: this.zulas.map(z => z.n), t: Math.round(this.sure), g: [...this.gez.keys()].filter(i => this.gez[i]) }; }
     // bütün puanlar buradan geçer: her CANPUAN'da bir can
     puan(n, x, y) { const o = Math.floor(this.score / CANPUAN); this.score += n; for (let i = Math.floor(this.score / CANPUAN); i > o; i--) this.canVer(); }
-    canVer() { this.hak++; this.emit('can', this.p.x, this.p.y - 120); }
+    canVer(odul) { if (this.hak >= COKCAN && this.hak < 1e9) { this.score += 2500; this.emit('torba', this.p.x, this.p.y - 90, { s: 2500 }); } else this.hak++; this.emit('can', this.p.x, this.p.y - 120, { odul }); }
+    // yanan bir ateşe dön: krokiden seçilir, geride kalanı toplamak için
+    isinla(i) { const c = this.cps[i], p = this.p; if (!c || !c.on || p.dead || this.gec || this.done || !p.ground) return false; Object.assign(p, { x: c.x, y: c.y, vx: 0, vy: 0, inv: 1.2, ride: null, slam: 0, atk: 9 }); this.shots.length = 0; this.safe = { x: p.x, y: p.y }; this.emit('warp', p.x, p.y); return true; }
+    // rozetler: 1 tam sofra (bütün yemek ve üç güneş taşı), 2 hiç bayılmadan, 4 hedef sürede
+    hedef() { const L = this.L; return L.boss ? 75 : Math.ceil(L.ana * T / K.run * 3 / 5) * 5; }
+    rozet() { return (!this.L.boss && this.suns === 3 && this.count >= this.total ? 1 : 0) | (this.deaths ? 0 : 2) | (this.sure <= this.hedef() ? 4 : 0); }
     kat() { for (const [n, k] of KATLAR) if (this.chain >= n) return k; return 1; }
     acik(k) { return k.z < 0 || !!this.zulas[k.z].bos; }
     // önünde durulan mağara ağzı
     kapi() { const p = this.p; return p.ground && !p.dead && !this.done ? this.kapilar.find(k => Math.abs(k.x - p.x) < 44 && Math.abs(k.y - p.y) < 26 && this.acik(k)) : null; }
-    mkEnt(e, i) { const d = DEF[e.type]; return { id: i, type: e.type, x: e.x, y: e.y, bx: e.x, by: e.y, hw: d.hw, h: d.h, d, vx: 0, vy: 0, face: -1, st: 'act', t: (i * .37) % 1.5, stun: 0, sw: 0, ground: false, act: '', n: 0, spin: 0 }; }
+    mkEnt(e, i) { const d = DEF[e.type]; return { id: i, type: e.type, x: e.x, y: e.y, bx: e.x, by: e.y, hw: d.hw, h: d.h, d, vx: 0, vy: 0, face: -1, kas: e.kas || 0, st: 'act', t: (i * .37) % 1.5, stun: 0, sw: 0, ground: false, act: '', n: 0, spin: 0 }; }
     emit(k, x, y, o) { this.ev.push({ k, x, y, ...o }); }
 
     // ── çarpışma ──
@@ -120,7 +126,7 @@
       if (inp.hp) p.hbuf = .16;
       if (this.freeze > 0) { this.freeze -= dt; return; }
       this.t += dt;
-      if (this.done) { this.done.t += dt; }
+      if (this.done) { this.done.t += dt; } else if (!this.L.sahne) { this.sure += dt; const k = Math.floor(p.x / T / 8), o = this.L.oda_(p.x); for (const i of [k - 1, k, k + 1]) if (i * 8 + 7 >= o.x0 && i * 8 < o.x1 && i >= 0) this.gez[i] = 1; }
       if ((this.comboT -= dt) <= 0) this.combo = 0;
       if ((this.chainT -= dt) <= 0) this.chain = 0;
       this.stepMovers(dt);
@@ -135,7 +141,7 @@
       Object.assign(p, { x: s.x, y: s.y, vx: 0, vy: 0, hp: p.maxHp, dead: 0, biber: 0, pazi: 0, tuy: 0, cift: 0, inv: 1.5, slam: 0, atk: 9, ctl: 0, ride: null });
       this.shots.length = 0; this.safe = { x: s.x, y: s.y };
       for (const e of this.ents) if (e.st === 'act') { e.x = e.bx; e.y = e.by; e.vx = e.vy = 0; e.act = ''; }
-      if (this.boss && !this.boss.dead) { const h = this.boss; this.mkBoss(this.L.boss); this.boss.hp = Math.min(this.boss.max, h.hp + 2); }
+      if (this.boss && !this.boss.dead) { const h = this.boss; this.mkBoss(this.L.boss); this.boss.hp = Math.min(this.boss.max, h.hp + 1); }
       this.emit('respawn', p.x, p.y);
     }
     hurt(from) {
@@ -229,6 +235,7 @@
       for (const e of this.ents) {
         if (e.sw === this.swing || e.st === 'gone' || e.st === 'fly' || !this.box(e, x0, y0, x1, y1)) continue;
         e.sw = this.swing; hit = 1;
+        if (e.kas && !p.pazi && e.st === 'act') { this.kask(e, f); this.freeze = .05; continue; }
         if (e.st === 'stun' || (p.pazi > 0 && e.type !== 'asirgan')) { this.launch(e, f * 860, -330); this.freeze = .06; this.addCombo(e); this.emit('bat', e.x, e.y - e.h / 2, { dir: f }); }
         else { this.stunEnt(e, f * 210, -340); this.freeze = .05; }
       }
@@ -261,8 +268,9 @@
       return true;
     }
     addCombo(e) { this.combo++; this.comboT = 2.4; const s = 100 * this.combo; this.puan(s); this.emit('combo', e.x, e.y - e.h - 10, { n: this.combo, s }); }
-    stunEnt(e, vx, vy) { e.st = 'stun'; e.stun = K.stun; e.vx = vx; e.vy = vy; e.ground = false; e.act = ''; this.puan(50); this.emit('stun', e.x, e.y - e.h / 2); if (!e.dustu) { e.dustu = 1; const n = e.type === 'asirgan' ? 6 : 1; for (let i = 0; i < n; i++) this.foods.push({ x: e.x, y: e.y - e.h, kind: this.L.yemek(n > 1 ? 1 + (i & 1) : +(e.type === 'boga'), e.id * 3 + i), r: 46, got: 0, t: 0, pop: 1, yu: 1, vy: -600 - (i % 3) * 70, vx: vx * .5 + (n > 1 ? (i - 2.5) * 70 : 0) }); } }
-    launch(e, vx, vy) { e.st = 'fly'; e.vx = vx; e.vy = vy; e.t = 0; e.n = 0; }
+    stunEnt(e, vx, vy) { if (e.kas) { e.kas = 0; this.emit('kask', e.x, e.y - e.h, { dir: Math.sign(vx) || 1 }); } e.st = 'stun'; e.stun = K.stun - this.zor; e.vx = vx; e.vy = vy; e.ground = false; e.act = ''; this.puan(50); this.emit('stun', e.x, e.y - e.h / 2); if (!e.dustu) { e.dustu = 1; const n = e.type === 'asirgan' ? 6 : 1; for (let i = 0; i < n; i++) this.foods.push({ x: e.x, y: e.y - e.h, kind: this.L.yemek(n > 1 ? 1 + (i & 1) : +(e.type === 'boga'), e.id * 3 + i), r: 46, got: 0, t: 0, pop: 1, yu: 1, vy: -600 - (i % 3) * 70, vx: vx * .5 + (n > 1 ? (i - 2.5) * 70 : 0) }); } }
+    kask(e, f) { e.kas = 0; e.sars = .42; e.vx = f * 260; e.vy = -240; e.act = ''; e.t = 0; if (e.type === 'paytak') e.h = e.d.h; this.puan(50); this.emit('kask', e.x, e.y - e.h, { dir: f }); } // başındaki tencere düşer, kendisi bir an sendeler
+    launch(e, vx, vy) { e.kas = 0; e.st = 'fly'; e.vx = vx; e.vy = vy; e.t = 0; e.n = 0; }
     poof(e, food = true) {
       e.st = 'gone'; this.emit('poof', e.x, e.y - e.h / 2);
       if (food) this.foods.push({ x: e.x, y: e.y - 30, kind: e.type === 'asirgan' ? 'o-torba' : e.type === 'balik' ? 'balik' : e.type === 'korbocek' ? 'kebap' : this.L.yemek(1, e.id * 5 + 2), r: 46, got: 0, t: 0, pop: 1, vy: -460, vx: 0, home: 1 });
@@ -280,13 +288,14 @@
         const far = Math.abs(e.x - p.x);
         if (far > 1500 && e.st === 'act') continue;
         e.t += dt;
-        if (e.st === 'act') this['ai_' + e.type](e, dt, p.x - e.x, p.y - e.y);
+        if (e.st === 'act' && e.sars > 0) { e.sars -= dt; e.vy += 2600 * dt; if (this.moveX(e, e.vx * dt)) e.vx = 0; if (this.moveY(e, e.vy * dt) === 1) { e.vy = 0; e.vx = ap(e.vx, 0, 900 * dt); } }
+        else if (e.st === 'act') this['ai_' + e.type](e, dt, p.x - e.x, p.y - e.y);
         else if (e.st === 'stun') {
           e.stun -= dt; e.vy += 2600 * dt;
           if (this.moveX(e, e.vx * dt)) e.vx *= -.5;
           const r = this.moveY(e, e.vy * dt); if (r === 1) { e.vy = e.vy > 380 ? -e.vy * .3 : 0; e.vx = ap(e.vx, 0, 900 * dt); } else if (r === -1) e.vy = 0;
           if (e.type === 'korbocek' && (e.fit = (e.fit || 0) + dt) > 1.7) { this.patla(e); continue; }
-          if (e.stun <= 0) { e.st = 'act'; e.act = ''; e.t = 0; e.vx = 0; if (e.d.fly) { e.act = 'rise'; } this.emit('wake', e.x, e.y - e.h); }
+          if (e.stun <= 0) { e.st = 'act'; e.act = ''; e.t = 0; e.vx = 0; e.kiz = 1; if (e.d.fly) { e.act = 'rise'; } this.emit('wake', e.x, e.y - e.h); }
         } else { // vurulup uçan yaratık: önüne geleni devirir
           e.vy += 1500 * dt; e.spin += dt * 16 * Math.sign(e.vx || 1);
           const s = this.moveX(e, e.vx * dt);
@@ -299,12 +308,13 @@
         }
         if (e.st !== 'gone' && e.type !== 'balik' && e.y - 20 > LIQ) { this.emit('splash', e.x, LIQ); this.poof(e, false); continue; }
         // temas
-        if (p.dead || e.st === 'fly' || e.st === 'gone' || this.done) continue;
+        if (p.dead || e.st === 'fly' || e.st === 'gone' || this.done || e.sars > 0) continue;
         if (!this.box(e, p.x - p.hw + 3, p.y - p.h + 8, p.x + p.hw - 3, p.y + 2)) continue;
         const above = p.vy > 40 && p.y < e.y - e.h * .35;
         if (e.st === 'stun') { if (above) { p.vy = -K.bounce; p.jumping = false; p.slam = 0; p.coy = 0; p.ground = false; e.stun = Math.max(e.stun, 1.6); e.sq = this.t; this.emit('boing', e.x, e.y - e.h); } continue; }
         if (p.biber > 0) { this.launch(e, (Math.sign(p.vx) || p.face) * 820, -420); this.addCombo(e); this.freeze = .04; this.emit('bat', e.x, e.y - e.h / 2, { dir: p.face }); continue; }
         if (p.slam > .1) { this.stunEnt(e, 0, -200); p.vy = -900; p.slam = 0; p.jumping = false; this.freeze = .06; continue; }
+        if (above && e.kas) { this.kask(e, Math.sign(e.x - p.x) || 1); p.vy = -(this.held ? 900 : 640); p.jumping = false; this.freeze = .04; continue; }
         if (above && !e.d.spiky) { this.stunEnt(e, 0, 0); p.vy = -(this.held ? 900 : 640); p.jumping = false; this.freeze = .04; this.emit('stomp', e.x, e.y - e.h); continue; }
         if (!e.d.zararsiz) this.hurt(e.x);
       }
@@ -317,52 +327,63 @@
       const gey = this.gey.some(g => Math.abs(g.x - (e.x + e.face * 50)) < 26);
       return hit ? 2 : (edge || gey) ? 1 : 0;
     }
-    ai_pit(e, dt) { if (this.walk(e, dt, e.d.v)) e.face *= -1; }
-    ai_dik(e, dt) { if (this.walk(e, dt, e.d.v)) e.face *= -1; }
+    ara(a, b) { return a + (b - a) * this.zor; } // ilk bölümden son bölüme giden değer
+    kiz(e) { return e.kiz ? 1.2 : 1; } // uyanan hayvan öfkelidir
+    // yırtıcı: görünce kovalar, yaklaşınca çömelip üstüne atlar
+    ai_pit(e, dt, dx, dy) {
+      const s = Math.sign(dx) || 1, gor = Math.abs(dx) < this.ara(360, 500) && Math.abs(dy) < 130;
+      if (e.act === 'hop') { e.vy += 2300 * dt; if (this.moveX(e, e.hv * dt)) e.hv = 0; const r = this.moveY(e, e.vy * dt); if (r === -1) e.vy = 0; if (r === 1 && e.t > .1) { e.vy = 0; e.act = 'rest'; e.t = 0; } }
+      else if (e.act === 'warn') { this.walk(e, dt, 0); if (e.t > this.ara(.34, .24) && e.ground) { const v = e.face * this.ara(380, 460), n = [.2, .4, .6].map(k => this.L.gy(e.x + v * k)); e.hv = n.every(y => Math.abs(y - e.y) < 150) ? v : 0; e.vy = -640; e.act = 'hop'; e.t = 0; e.ground = false; this.emit('atla', e.x, e.y - 40); } }
+      else if (e.act === 'rest') { this.walk(e, dt, 0); if (e.t > this.ara(.8, .45)) { e.act = ''; e.t = 0; } }
+      else if (gor && !this.p.dead) { e.face = s; const k = this.walk(e, dt, Math.abs(dx) > 30 ? this.ara(190, 270) * this.kiz(e) : 0); if (k === 1) e.x -= e.vx * dt; if (Math.abs(dx) < 190 && e.t > .5 && e.ground) { e.act = 'warn'; e.t = 0; } }
+      else if (this.walk(e, dt, e.d.v)) e.face *= -1;
+    }
+    // zırhlı: ağır ağır ama bırakmadan üstüne yürür
+    ai_dik(e, dt, dx, dy) { if (Math.abs(dx) < this.ara(380, 520) && Math.abs(dx) > 20 && Math.abs(dy) < 100) { e.face = Math.sign(dx); if (this.walk(e, dt, this.ara(105, 165) * this.kiz(e)) === 1) e.x -= e.vx * dt; } else if (this.walk(e, dt, e.d.v)) e.face *= -1; }
     ai_tuk(e, dt, dx, dy) {
       this.walk(e, dt, 0); if (Math.abs(dx) > 10) e.face = Math.sign(dx);
-      const near = Math.abs(dx) < 640 && Math.abs(dy) < 420;
+      const near = Math.abs(dx) < 700 && Math.abs(dy) < 420, ara = this.ara(1.8, 1.25);
       if (!near) { e.t = Math.min(e.t, .9); return; }
-      if (e.t > 2.3) { e.t = 0; const ft = .85, g = 900; this.shots.push({ kind: 'tohum', x: e.x + e.face * 22, y: e.y - 58, vx: cl(dx / ft, -520, 520), vy: cl((dy + 20) / ft - g * ft / 2, -620, -120), g, r: 15, bat: 1, life: 3 }); this.emit('spit', e.x, e.y - 58); }
+      if (e.t > ara || (e.ik && e.t > .3)) { e.ik = !e.ik && this.zor > .4; e.t = 0; const ft = .85, g = 900, on = this.p.vx * ft * .4; this.shots.push({ kind: 'tohum', x: e.x + e.face * 22, y: e.y - 58, vx: cl((dx + on) / ft, -620, 620), vy: cl((dy + 20) / ft - g * ft / 2, -620, -120), g, r: 15, bat: 1, life: 3 }); this.emit('spit', e.x, e.y - 58); } // sonraki bölümlerde arka arkaya iki tane
     }
     ai_boga(e, dt, dx, dy) {
-      if (e.act === 'warn') { this.walk(e, dt, 0); if (e.t > .6) { e.act = 'run'; e.t = 0; this.emit('charge', e.x, e.y); } }
+      if (e.act === 'warn') { this.walk(e, dt, 0); if (e.t > this.ara(.5, .36)) { e.act = 'run'; e.t = 0; this.emit('charge', e.x, e.y); } }
       else if (e.act === 'run') {
-        const r = this.walk(e, dt, 540);
-        if (r === 2) { this.stunEnt(e, -e.face * 200, -380); e.stun = 3; this.emit('thud', e.x, e.y - 30, { big: 1 }); }
+        const r = this.walk(e, dt, this.ara(570, 690));
+        if (r === 2) { this.stunEnt(e, -e.face * 200, -380); e.stun = 2.4; this.emit('thud', e.x, e.y - 30, { big: 1 }); }
         else if (r === 1 || e.t > 1.7) { e.act = 'rest'; e.t = 0; }
-      } else if (e.act === 'rest') { this.walk(e, dt, 0); if (e.t > .9) { e.act = ''; e.face *= -1; } }
-      else { if (this.walk(e, dt, e.d.v)) e.face *= -1; if (Math.abs(dx) < 430 && Math.abs(dy) < 90 && e.ground) { e.face = Math.sign(dx) || 1; e.act = 'warn'; e.t = 0; this.emit('snort', e.x, e.y - 50); } }
+      } else if (e.act === 'rest') { this.walk(e, dt, 0); if (e.t > this.ara(.75, .4)) { e.act = ''; e.face *= -1; } }
+      else { if (this.walk(e, dt, e.d.v)) e.face *= -1; if (Math.abs(dx) < this.ara(450, 560) && Math.abs(dy) < 90 && e.ground) { e.face = Math.sign(dx) || 1; e.act = 'warn'; e.t = 0; this.emit('snort', e.x, e.y - 50); } }
     }
     ai_uc(e, dt, dx, dy) {
       if (e.act === 'swoop') {
-        e.k += dt / 1.15; const a = e.k * Math.PI; e.x = e.sx + e.dir * 420 * e.k; e.y = e.sy + Math.sin(a) * e.dep;
+        e.k += dt / this.ara(1.08, .88); const a = e.k * Math.PI; e.x = e.sx + e.dir * 420 * e.k; e.y = e.sy + Math.sin(a) * e.dep;
         if (this.solid(Math.floor((e.x + e.dir * 34) / T), Math.floor((e.y - 20) / T)) || e.k >= 1) { e.act = 'rise'; e.t = 0; }
-      } else if (e.act === 'rise') { e.x += cl(e.bx - e.x, -150 * dt, 150 * dt); e.y += cl(e.by - e.y, -190 * dt, 190 * dt); e.face = Math.sign(e.bx - e.x) || e.face; if (Math.abs(e.x - e.bx) < 4 && Math.abs(e.y - e.by) < 4) { e.act = ''; e.t = 0; } }
-      else if (e.act === 'aim') { e.y += Math.sin(e.t * 40) * .6; if (e.t > .42) { e.act = 'swoop'; e.k = 0; e.sx = e.x; e.sy = e.y; e.dir = e.face; e.dep = cl(this.p.y - e.y - 18, 40, 330); this.emit('screech', e.x, e.y); } }
-      else { e.x = e.bx + Math.sin(this.t * .9 + e.id) * 70; e.y = e.by + Math.sin(this.t * 2.2 + e.id) * 14; e.face = dx > 0 ? 1 : -1; if (e.t > 1.4 && Math.abs(dx) < 330 && Math.abs(dx) > 60 && dy > 0 && dy < 420) { e.act = 'aim'; e.t = 0; e.bx2 = 0; } }
+      } else if (e.act === 'rise') { const v = this.ara(1.2, 1.7); e.x += cl(e.bx - e.x, -150 * v * dt, 150 * v * dt); e.y += cl(e.by - e.y, -190 * v * dt, 190 * v * dt); e.face = Math.sign(e.bx - e.x) || e.face; if (Math.abs(e.x - e.bx) < 4 && Math.abs(e.y - e.by) < 4) { e.act = ''; e.t = 0; } }
+      else if (e.act === 'aim') { e.y += Math.sin(e.t * 40) * .6; if (e.t > this.ara(.38, .3)) { e.act = 'swoop'; e.k = 0; e.sx = e.x; e.sy = e.y; e.dir = e.face; e.dep = cl(this.p.y - e.y - 18, 40, 330); this.emit('screech', e.x, e.y); } }
+      else { e.x = e.bx + Math.sin(this.t * .9 + e.id) * 70; e.y = e.by + Math.sin(this.t * 2.2 + e.id) * 14; e.face = dx > 0 ? 1 : -1; if (e.t > this.ara(1, .5) && Math.abs(dx) < this.ara(350, 420) && Math.abs(dx) > 60 && dy > 0 && dy < 420) { e.act = 'aim'; e.t = 0; e.bx2 = 0; } }
     }
     // örümcek: ipinden sarkar, altına gelince hızla iner, yavaşça geri çıkar
     ai_orumcek(e, dt, dx, dy) {
-      if (e.act === 'warn') { e.y = e.by + Math.sin(e.t * 46) * 2; if (e.t > .38) { e.act = 'in'; e.t = 0; e.hd = Math.min(this.L.gy(e.x) - 14, this.p.y - 6, e.by + 420); this.emit('ip', e.x, e.y); } }
-      else if (e.act === 'in') { e.y = Math.min(e.hd, e.y + 820 * dt); if (e.y >= e.hd) { e.y = e.hd; e.act = 'dur'; e.t = 0; } }
+      if (e.act === 'warn') { e.y = e.by + Math.sin(e.t * 46) * 2; if (e.t > this.ara(.34, .26)) { e.act = 'in'; e.t = 0; e.hd = Math.min(this.L.gy(e.x) - 14, this.p.y - 6, e.by + 420); this.emit('ip', e.x, e.y); } }
+      else if (e.act === 'in') { e.y = Math.min(e.hd, e.y + this.ara(880, 1080) * dt); if (e.y >= e.hd) { e.y = e.hd; e.act = 'dur'; e.t = 0; } }
       else if (e.act === 'dur') { e.y = e.hd + Math.sin(e.t * 9) * 5 * Math.exp(-e.t * 2); if (e.t > .7) { e.act = 'rise'; e.t = 0; } }
-      else if (e.act === 'rise') { e.x += cl(e.bx - e.x, -200 * dt, 200 * dt); e.y += cl(e.by - e.y, -130 * dt, 130 * dt); if (Math.abs(e.y - e.by) < 3 && Math.abs(e.x - e.bx) < 3) { e.act = ''; e.t = 0; } }
-      else { e.y = e.by + Math.sin(this.t * 1.7 + e.id) * 10; if (e.t > .7 && Math.abs(dx) < 120 && dy > 20 && dy < 520) { e.act = 'warn'; e.t = 0; } }
+      else if (e.act === 'rise') { const v = this.ara(170, 260); e.x += cl(e.bx - e.x, -200 * dt, 200 * dt); e.y += cl(e.by - e.y, -v * dt, v * dt); if (Math.abs(e.y - e.by) < 3 && Math.abs(e.x - e.bx) < 3) { e.act = ''; e.t = 0; } }
+      else { e.y = e.by + Math.sin(this.t * 1.7 + e.id) * 10; if (e.t > .4 && Math.abs(dx) < 140 && dy > 20 && dy < 520) { e.act = 'warn'; e.t = 0; } }
     }
     // kurbağa: şişer, oyuncuya doğru zıplar; önü boşluksa yerinde sıçrar
     ai_kurbaga(e, dt, dx, dy) {
       if (e.act === 'hop') { e.vy += 2300 * dt; if (this.moveX(e, e.hv * dt)) e.hv *= -.4; const r = this.moveY(e, e.vy * dt); if (r === -1) e.vy = 0; if (r === 1 && e.t > .1) { e.vy = 0; e.act = ''; e.t = 0; this.emit('sicra', e.x, e.y); } return; }
-      this.walk(e, dt, 0); if (Math.abs(dx) > 12) e.face = Math.sign(dx); const yak = Math.abs(dx) < 620 && Math.abs(dy) < 360;
-      if (e.act === 'warn') { if (e.t > .34 && e.ground) { const v = cl(dx / .74, -330, 330), y = this.L.gy(e.x + v * .74), y2 = this.L.gy(e.x + v * .37); e.hv = y < 1e4 && y2 < 1e4 && Math.abs(y - e.y) < 150 ? v : 0; e.vy = -860; e.act = 'hop'; e.t = 0; e.ground = false; this.emit('vrak', e.x, e.y - 40); } }
-      else if (e.t > (yak ? .85 : 2.4) && yak) { e.act = 'warn'; e.t = 0; }
+      this.walk(e, dt, 0); if (Math.abs(dx) > 12) e.face = Math.sign(dx); const yak = Math.abs(dx) < 640 && Math.abs(dy) < 360, hz = this.ara(360, 430);
+      if (e.act === 'warn') { if (e.t > this.ara(.32, .24) && e.ground) { const v = cl(dx / .74, -hz, hz), y = this.L.gy(e.x + v * .74), y2 = this.L.gy(e.x + v * .37); e.hv = y < 1e4 && y2 < 1e4 && Math.abs(y - e.y) < 150 ? v : 0; e.vy = -860; e.act = 'hop'; e.t = 0; e.ground = false; this.emit('vrak', e.x, e.y - 40); } }
+      else if (yak && e.t > this.ara(.65, .35)) { e.act = 'warn'; e.t = 0; }
     }
     // paytak: oyuncuyu görünce kendini karnının üstüne atıp kayar
     ai_paytak(e, dt, dx, dy) {
-      if (e.act === 'warn') { this.walk(e, dt, 0); if (e.t > .42) { e.act = 'run'; e.t = 0; e.h = 46; this.emit('kay', e.x, e.y); } }
-      else if (e.act === 'run') { const r = this.walk(e, dt, 600 * Math.max(.25, 1 - Math.max(0, e.t - .9))); if (r === 2) { e.h = e.d.h; this.stunEnt(e, -e.face * 160, -320); this.emit('thud', e.x, e.y - 20); } else if (r === 1 || e.t > 1.6) { e.act = 'rest'; e.t = 0; e.h = e.d.h; } }
-      else if (e.act === 'rest') { this.walk(e, dt, 0); if (e.t > .8) { e.act = ''; e.t = 0; } }
-      else { e.h = e.d.h; if (this.walk(e, dt, e.d.v)) e.face *= -1; if (e.t > .5 && Math.abs(dx) < 480 && Math.abs(dy) < 80 && e.ground) { e.face = Math.sign(dx) || 1; e.act = 'warn'; e.t = 0; this.emit('vik', e.x, e.y - 60); } }
+      if (e.act === 'warn') { this.walk(e, dt, 0); if (e.t > this.ara(.42, .28)) { e.act = 'run'; e.t = 0; e.h = 46; this.emit('kay', e.x, e.y); } }
+      else if (e.act === 'run') { const r = this.walk(e, dt, this.ara(620, 720) * Math.max(.25, 1 - Math.max(0, e.t - .9))); if (r === 2) { e.h = e.d.h; this.stunEnt(e, -e.face * 160, -320); this.emit('thud', e.x, e.y - 20); } else if (r === 1 || e.t > 1.6) { e.act = 'rest'; e.t = 0; e.h = e.d.h; } }
+      else if (e.act === 'rest') { this.walk(e, dt, 0); if (e.t > this.ara(.7, .4)) { e.act = ''; e.t = 0; } }
+      else { e.h = e.d.h; if (this.walk(e, dt, e.d.v)) e.face *= -1; if (e.t > .35 && Math.abs(dx) < 520 && Math.abs(dy) < 80 && e.ground) { e.face = Math.sign(dx) || 1; e.act = 'warn'; e.t = 0; this.emit('vik', e.x, e.y - 60); } }
     }
     // aşırgan: zararsız yemek hırsızı. Kaçar; vurulunca torbası dökülür
     ai_asirgan(e, dt, dx, dy) {
@@ -371,10 +392,10 @@
       else if (e.act === 'kac') { if (!e.don_ && e.t > .5) { e.face = -Math.sign(dx) || 1; } e.don_ = Math.max(0, (e.don_ || 0) - dt); if (this.walk(e, dt, 350) && e.ground) { e.face *= -1; e.don_ = 1.4; if (Math.abs(dx) < 260) { e.act = 'hop'; e.vy = -900; e.t = 0; this.emit('hihi', e.x, e.y - 70); } } if (!yak && Math.abs(dx) > 760) { e.act = ''; e.t = 0; } }
       else { this.walk(e, dt, 0); if (yak) { e.act = 'kac'; e.t = .6; e.face = -Math.sign(dx) || 1; this.emit('hihi', e.x, e.y - 70); } }
     }
-    // kor böceği: yaklaşınca fitili yanar, sonra patlar. Vurup uzağa yollanabilir, çatlak taşı da kırar
+    // kor böceği: yaklaşınca fitili yanar, yanarken peşinden koşar, sonra patlar. Vurup uzağa yollanabilir, çatlak taşı da kırar
     ai_korbocek(e, dt, dx, dy) {
-      if (e.act === 'warn') { this.walk(e, dt, 0); if (e.t > 1.05) this.patla(e); }
-      else { if (this.walk(e, dt, e.d.v)) e.face *= -1; if (Math.abs(dx) < 210 && Math.abs(dy) < 120) { e.face = Math.sign(dx) || 1; e.act = 'warn'; e.t = 0; this.emit('fitil', e.x, e.y - 50); } }
+      if (e.act === 'warn') { if (Math.abs(dx) > 30) e.face = Math.sign(dx); if (this.walk(e, dt, Math.abs(dx) > 30 ? this.ara(120, 200) : 0) === 1) e.x -= e.vx * dt; if (e.t > 1.05) this.patla(e); }
+      else { if (this.walk(e, dt, e.d.v)) e.face *= -1; if (Math.abs(dx) < 260 && Math.abs(dy) < 120) { e.face = Math.sign(dx) || 1; e.act = 'warn'; e.t = 0; this.emit('fitil', e.x, e.y - 50); } }
     }
     patla(e) {
       const x = e.x, y = e.y - 26, p = this.p; e.st = 'gone'; this.emit('patla', x, y); this.freeze = .05;
@@ -384,7 +405,7 @@
       const cx = Math.floor(x / T), cy = Math.floor(y / T); for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) this.crack(cx + i, cy + j, Math.sign(i) || 1);
       this.foods.push({ x, y, kind: 'kebap', r: 46, got: 0, t: 0, pop: 1, yu: 1, vy: -560, vx: 0 });
     }
-    ai_balik(e, dt) { const P = 2.5, k = ((this.t + e.id * .6) % P) / 1.15; if (k < 1) { const q = 4 * k * (1 - k); if (e.y > LIQ + 40 && k < .2) this.emit('blip', e.x, LIQ); e.y = LIQ + 60 - q * (LIQ + 60 - e.by + 130); e.vy = k < .5 ? -1 : 1; e.x = e.bx; } else { e.y = LIQ + 300; } }
+    ai_balik(e, dt) { const P = this.ara(2.3, 1.8), k = ((this.t + e.id * .6) % P) / 1.15; if (k < 1) { const q = 4 * k * (1 - k); if (e.y > LIQ + 40 && k < .2) this.emit('blip', e.x, LIQ); e.y = LIQ + 60 - q * (LIQ + 60 - e.by + 130); e.vy = k < .5 ? -1 : 1; e.x = e.bx; } else { e.y = LIQ + 300; } }
 
     stepShots(dt) {
       const p = this.p;
@@ -441,15 +462,15 @@
           if (f.kind === 'gunes') { this.suns++; this.puan(1000); this.emit('sun', f.x, f.y, { n: this.suns }); }
           else if (odul_(f.kind)) this.odul(f.kind.slice(2), f);
           else {
-            p.ye = 0; if (f.tepe && f.vy > 240 && f.y < p.y - 60) { p.tonk = 0; this.emit('tonk', p.x, p.y - 100); } if (f.buy > 1) { this.puan(500); if (p.hp < p.maxHp) p.hp++; this.emit('koca', p.x, p.y - 110); }
+            p.ye = 0; if (f.tepe && f.vy > 240 && f.y < p.y - 60) { p.tonk = 0; this.emit('tonk', p.x, p.y - 100); } if (f.buy > 1) { this.puan(500); this.emit('koca', p.x, p.y - 110); }
             this.count++; if (dev_(f.kind)) this.emit('ziyafet', p.x, p.y - 120, { kind: f.kind, s: DEGER[f.kind] }); else { const o = this.kat(); this.chain++; this.chainT = 1.6; const m = this.kat(), s = (DEGER[f.kind] || 100) * m; this.puan(s); this.emit('eat', f.x, f.y, { kind: f.kind, n: this.chain, s, m }); if (m > o) this.emit('kat', p.x, p.y - 130, { m }); }
-            if ((f.kind === 'bal' || dev_(f.kind)) && p.hp < p.maxHp) { p.hp++; this.emit('heal', p.x, p.y - 90); } if (this.count === this.quota) this.emit('quota', p.x, p.y - 110);
+            if (this.count === this.quota) this.emit('quota', p.x, p.y - 110);
           }
         }
       }
     }
     odul(k, f) { // canlar, kalpler, altın torbası ve süreli güçler
-      const p = this.p; if (k === 'can') return this.canVer(); if (k === 'kalp') { p.hp = p.maxHp; this.emit('tamkalp', f.x, f.y); return; } if (k === 'torba') { this.puan(2500); this.emit('torba', f.x, f.y, { s: 2500 }); return; }
+      const p = this.p; if (k === 'can') return this.canVer(1); if (k === 'kalp') { p.hp = p.maxHp; this.emit('tamkalp', f.x, f.y); return; } if (k === 'torba') { this.puan(2500); this.emit('torba', f.x, f.y, { s: 2500 }); return; }
       p[k] = SURE[k]; this.emit('guc', p.x, p.y - 120, { g: k });
     }
     checkGoal(dt) {
@@ -460,15 +481,15 @@
       }
     }
     prim() { const L = this.L, y = this.total ? Math.min(100, Math.round(this.count / this.total * 100)) : 100, R = []; if (!L.boss) R.push(['yemek', y, y >= 100 ? 10000 : y * 50]); if (!this.deaths) R.push(['ayakta', 0, 3000]); if (L.boss) R.push(['saglam', this.p.hp, this.p.hp * 1000]); else if (this.suns === 3) R.push(['gunes', 3, 3000]); return R; } // bölüm sonu primleri
-    win() { this.primler = this.prim(); for (const q of this.primler) this.puan(q[2]); this.done = { t: 0 }; this.p.vx = 0; this.p.inv = 99; this.emit('win', this.p.x, this.p.y); }
+    win() { this.rz = this.rozet(); this.primler = this.prim(); for (const q of this.primler) this.puan(q[2]); this.done = { t: 0 }; this.p.vx = 0; this.p.inv = 99; this.emit('win', this.p.x, this.p.y); }
 
     // ── Bölüm sonu canavarları ──
     mkBoss(b) {
-      const d = { gurgur: { hw: 92, h: 150, hp: 9 }, buzdis: { hw: 110, h: 172, hp: 11 }, kozkanat: { hw: 78, h: 120, hp: 13 } }[b.type];
+      const d = { gurgur: { hw: 92, h: 150, hp: 10 }, buzdis: { hw: 110, h: 172, hp: 12 }, kozkanat: { hw: 78, h: 120, hp: 15 } }[b.type];
       this.boss = { type: b.type, x: b.x, y: b.y, floor: b.y, hw: d.hw, h: d.h, hp: d.hp, max: d.hp, vx: 0, vy: 0, face: -1, st: 'intro', t: 0, n: 0, open: 0, hits: 0, sw: 0, flash: 9, dead: 0, ground: true };
       if (b.type === 'kozkanat') { this.boss.y = b.y - 420; }
     }
-    rage() { return this.boss.hp <= this.boss.max * .45; }
+    rage() { return this.boss.hp <= this.boss.max * .55; }
     bst(s) { const b = this.boss; b.st = s; b.t = 0; }
     dazeBoss(t) { const b = this.boss; b.open = t; b.hits = 0; b.vx = 0; this.bst('daze'); this.emit('daze', b.x, b.y - b.h); }
     hitBoss(n) {
@@ -496,8 +517,8 @@
       const R = this.rage();
       if (b.st === 'intro') { if (b.t > 1.6) { this.bst('idle'); this.emit('roar', b.x, b.y - b.h); } }
       else if (b.st === 'angry') { if (b.t < .02) { b.vy = -900; b.vx = (b.x > 14 * T ? -1 : 1) * 520; } if (this.fall(b, dt) && b.t > .1) { b.n = 0; this.waves(b.x, b.y); this.emit('slam', b.x, b.y, { big: 1 }); this.bst('idle'); } }
-      else if (b.st === 'idle') { b.face = Math.sign(dx) || 1; if (b.t > (R ? .42 : .7)) { if (b.n < (R ? 4 : 3)) { b.n++; b.vy = -1080; b.vx = cl(dx / .83, -520, 520); this.bst('hop'); this.emit('croak', b.x, b.y - b.h); } else this.bst('spit'); } }
-      else if (b.st === 'hop') { if (this.fall(b, dt)) { this.waves(b.x, b.y, R ? 500 : 420); this.emit('slam', b.x, b.y, { big: 1 }); this.bst('idle'); } }
+      else if (b.st === 'idle') { b.face = Math.sign(dx) || 1; if (b.t > (R ? .42 : .66)) { if (b.n < (R ? 4 : 3)) { b.n++; b.vy = -1080; b.vx = cl(dx / .83, -520, 520); this.bst('hop'); this.emit('croak', b.x, b.y - b.h); } else this.bst('spit'); } }
+      else if (b.st === 'hop') { if (this.fall(b, dt)) { this.waves(b.x, b.y, R ? 500 : 430); this.emit('slam', b.x, b.y, { big: 1 }); this.bst('idle'); } }
       else if (b.st === 'spit') { const N = R ? 4 : 3, k = Math.floor((b.t - .5) / .42); b.face = Math.sign(dx) || 1; if (b.t > .5 && k >= (b.k || 0) && k < N) { b.k = k + 1; const ft = .95, g = 900; this.shots.push({ kind: 'balon', x: b.x + b.face * 60, y: b.y - 110, vx: cl(dx / ft, -620, 620), vy: (p => (p - (b.y - 110)) / ft - g * ft / 2)(this.p.y - 40), g, r: 22, bat: 1, life: 3 }); this.emit('spit', b.x, b.y - 110); } if (b.t > .7 + N * .42) { b.k = 0; b.n = 0; this.dazeBoss(R ? 2.1 : 2.6); } }
       else this.bst('idle');
     }
@@ -505,9 +526,9 @@
       const R = this.rage();
       if (b.st === 'intro') { if (b.t > 1.6) { this.bst('warn'); this.emit('roar', b.x, b.y - b.h); } }
       else if (b.st === 'angry') { if (b.t > .8) this.bst('throw'); b.face = Math.sign(dx) || 1; }
-      else if (b.st === 'warn') { if (b.t < .1) b.face = Math.sign(dx) || 1; if (b.t > (R ? .55 : .8)) { this.bst('run'); this.emit('charge', b.x, b.y); } }
+      else if (b.st === 'warn') { if (b.t < .1) b.face = Math.sign(dx) || 1; if (b.t > (R ? .55 : .76)) { this.bst('run'); this.emit('charge', b.x, b.y); } }
       else if (b.st === 'run') {
-        b.vx = b.face * (R ? 790 : 640); b.x += b.vx * dt;
+        b.vx = b.face * (R ? 790 : 650); b.x += b.vx * dt;
         if (b.x <= 2 * T + b.hw || b.x >= 26 * T - b.hw) {
           this.emit('slam', b.x + b.face * b.hw, b.y - 60, { big: 1 });
           const n = R ? 6 : 4; for (let i = 0; i < n; i++) this.shots.push({ kind: 'sarkit', x: (3 + ((i * 6.1 + this.t * 7) % 22)) * T, y: 150 - i * 90, vx: 0, vy: 0, g: 900, r: 20, life: 4 });
@@ -521,7 +542,7 @@
       const hover = v => { const tx = cl(this.p.x + Math.sin(this.t * 1.3) * 260, 4 * T, 24 * T); b.x += cl(tx - b.x, -v * dt, v * dt); b.y += cl(hy + Math.sin(this.t * 3) * 18 - b.y, -520 * dt, 520 * dt); b.face = Math.sign(dx) || 1; };
       if (b.st === 'intro') { hover(60); if (b.t > 1.6) { this.bst('rain'); this.emit('roar', b.x, b.y - b.h); } }
       else if (b.st === 'angry') { hover(260); if (b.t > 1.1) this.bst('rain'); }
-      else if (b.st === 'rain') { hover(230); const N = R ? 6 : 4, iv = R ? .42 : .6, k = Math.floor((b.t - .4) / iv); if (b.t > .4 && k >= (b.k || 0) && k < N) { b.k = k + 1; const sx = b.x + b.face * 50, sy = b.y - 50, ex = this.p.x - sx, ey = this.p.y - 40 - sy, d = Math.hypot(ex, ey) || 1; this.shots.push({ kind: 'ates', x: sx, y: sy, vx: ex / d * 430, vy: ey / d * 430, g: 0, r: 20, bat: 1, life: 3 }); this.emit('fire', sx, sy); } if (b.t > .6 + N * iv) { b.k = 0; this.bst('aim'); } }
+      else if (b.st === 'rain') { hover(230); const N = R ? 6 : 5, iv = R ? .4 : .54, k = Math.floor((b.t - .4) / iv); if (b.t > .4 && k >= (b.k || 0) && k < N) { b.k = k + 1; const sx = b.x + b.face * 50, sy = b.y - 50, ex = this.p.x - sx, ey = this.p.y - 40 - sy, d = Math.hypot(ex, ey) || 1; this.shots.push({ kind: 'ates', x: sx, y: sy, vx: ex / d * 430, vy: ey / d * 430, g: 0, r: 20, bat: 1, life: 3 }); this.emit('fire', sx, sy); } if (b.t > .6 + N * iv) { b.k = 0; this.bst('aim'); } }
       else if (b.st === 'aim') { if (b.t < .3) { hover(500); b.tx = this.p.x; b.sx = b.x; b.sy = b.y; } if (b.t > (R ? .6 : .8)) { b.sx = b.x; b.sy = b.y; this.bst('dive'); this.emit('screech', b.x, b.y); } }
       else if (b.st === 'dive') { const k = Math.min(1, b.t / .5); b.x = b.sx + (b.tx - b.sx) * k; b.y = b.sy + (b.floor - b.sy) * k * k; if (k >= 1) { b.y = b.floor; b.vy = 0; this.waves(b.x, b.y, R ? 520 : 430); this.emit('slam', b.x, b.y, { big: 1 }); if (R && b.n < 1) { b.n++; this.bst('up'); } else { b.n = 0; this.dazeBoss(R ? 2.2 : 2.7); } } }
       else if (b.st === 'up') { hover(200); if (b.t > .8) this.bst('aim'); }
