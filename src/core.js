@@ -474,6 +474,7 @@
       p[k] = SURE[k]; this.emit('guc', p.x, p.y - 120, { g: k });
     }
     checkGoal(dt) {
+      if (this.L.sahne) return; // ana sayfadaki kazan bölüm sonu değil
       const g = this.L.goal, p = this.p; this.goalMsg = (this.goalMsg || 0) - dt;
       if (Math.abs(p.x - g.x) < 90 && p.y > g.y - 170) {
         if (this.count >= this.quota) { if (p.ground) this.win(); }
