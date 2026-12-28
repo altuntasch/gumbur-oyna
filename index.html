@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Gümbür: Taş Devri Şöleni</title>
+<meta name="claude:search" content="Taş devrinde geçen, tarayıcıda oynanan piksel çizimli 2D platform oyunu. Oyuncu tokmaklı mağara adamı Zobu'yu yönetir: her şeye vurup gizli yemekleri bulur, hayvanları sersemletip fırlatır, mağaralara girer, bölüm sonunda Gonca'ya kavuşur. On bölüm, üç bölüm sonu canavarı, elliden çok yemek, on beş sopa, iki görünüm: yağlı boya ve piksel. Caveman platform game, prehistoric side-scroller, pixel art, telefon ve bilgisayar.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="assets/simge-192.png">
+<link rel="apple-touch-icon" href="assets/simge-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Gümbür">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#120b0c">
+<link rel="stylesheet" href="src/sayfa.css">
+<style>
+:root{--u:2px;--gece:#120b0c;--kemik:#fff0d2;--isik:#ffd070;--f:"Gumbur Piksel",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:var(--gece);color:var(--kemik);font:calc(var(--u)*12)/1.25 var(--f);-webkit-font-smoothing:none;overflow:hidden;overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none}
+#game{position:fixed;inset:0;overflow:hidden}
+canvas#cv{position:absolute;left:0;top:0;display:block;image-rendering:pixelated}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0;touch-action:manipulation}
+/* tahta düğme: yüksekliği hep 22 oyun pikseli */
+.btn{height:calc(var(--u)*22);padding:calc(var(--u)*1) calc(var(--u)*3) 0;border:solid transparent;border-width:0 calc(var(--u)*14);border-image:var(--kalas) 0 14 fill repeat;image-rendering:pixelated;line-height:1;white-space:nowrap;color:var(--kemik);text-shadow:0 var(--u) 0 #2a140e}
+.btn.ana{border-image-source:var(--kor);color:#fffbe8;text-shadow:0 var(--u) 0 #6a1c0a}
+.btn:hover{filter:brightness(1.12)}.btn:active{transform:translateY(var(--u))}
+button:focus{outline:0}.klv button:focus-visible{outline:var(--u) solid var(--isik);outline-offset:var(--u)}
+.btn:disabled{filter:grayscale(.7) brightness(.55);cursor:default}
+.ok{width:calc(var(--u)*34);padding:0;border-width:0 calc(var(--u)*10);border-image-slice:0 10 fill}
+.scr{position:absolute;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);display:none;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*6);padding:12px;text-align:center}
+.scr.on{display:flex}
+h2{font:calc(var(--u)*24)/1.05 var(--f);margin:0;color:var(--isik);text-shadow:0 calc(var(--u)*2) 0 #140a0a;text-wrap:balance}
+p{margin:0}
+.row{display:flex;flex-wrap:wrap;gap:calc(var(--u)*5);justify-content:center}
+.pano{border:calc(var(--u)*12) solid transparent;border-image:var(--post) 12 fill repeat;image-rendering:pixelated}
+.card{display:flex;flex-direction:column;gap:calc(var(--u)*8);align-items:center;max-width:min(96vw,calc(var(--u)*320));max-height:96vh;overflow:auto;padding:calc(var(--u)*4)}
+.card p{line-height:1.35;max-width:34ch}
+#title,#map{inset:0;justify-content:flex-end;padding-bottom:max(16px,env(safe-area-inset-bottom));pointer-events:none}#title button,#map button{pointer-events:auto}
+#title .row:first-child .btn{min-width:calc(var(--u)*92)}
+#map .pano{display:grid;grid-template-columns:auto 1fr auto;gap:calc(var(--u)*4) calc(var(--u)*8);align-items:center;width:min(100%,calc(var(--u)*330));padding:0 calc(var(--u)*2)}
+#mad{color:var(--isik)}#map .row{grid-column:1/-1}
+#hud{position:absolute;inset:0;pointer-events:none;display:none}#hud.on{display:block}#hud>*{position:absolute}
+#hearts{left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));width:1px;height:1px}#tip{left:0;top:calc(76px + max(12px,env(safe-area-inset-top)));width:1px;height:1px}
+#pause{pointer-events:auto;right:max(8px,env(safe-area-inset-right));top:max(6px,env(safe-area-inset-top));width:48px;height:48px;display:grid;place-items:center}
+#touch{position:absolute;inset:auto env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);height:210px;display:none;pointer-events:none}#touch.on{display:block}
+#touch div{position:absolute;display:grid;place-items:center;background:#fff0d226;--k:calc(var(--u)*3);clip-path:polygon(0 var(--k),var(--k) var(--k),var(--k) 0,calc(100% - var(--k)) 0,calc(100% - var(--k)) var(--k),100% var(--k),100% calc(100% - var(--k)),calc(100% - var(--k)) calc(100% - var(--k)),calc(100% - var(--k)) 100%,var(--k) 100%,var(--k) calc(100% - var(--k)),0 calc(100% - var(--k)))}
+#touch div::before{content:"";position:absolute;inset:var(--u);background:#120b0c8c;clip-path:inherit}
+#touch svg,#pause svg{position:relative;shape-rendering:crispEdges;fill:var(--kemik)}
+#touch svg{width:calc(var(--u)*18);height:calc(var(--u)*18)}#pause svg{width:calc(var(--u)*12);height:calc(var(--u)*12)}
+#touch div.dn::before{background:#c0461ccc}#touch #td.yan::before{background:#e0902acc}
+#tl{left:14px;bottom:44px;width:78px;height:78px}#tr{left:106px;bottom:44px;width:78px;height:78px}#td{left:71px;bottom:0;width:56px;height:42px}
+#tj{right:14px;bottom:24px;width:94px;height:94px}#th{right:104px;bottom:76px;width:88px;height:88px}
+#story,#paused,#result,#bitti,#dolap,#defter{background:#0a080f80;box-shadow:0 0 0 100px #0a080f80}
+dl{display:grid;grid-template-columns:1fr auto;gap:calc(var(--u)*2) calc(var(--u)*14);margin:0;text-align:left}dd{margin:0;color:var(--isik);text-align:right}
+#rsun{display:flex;gap:calc(var(--u)*4)}#rsun:empty{display:none}#rsun canvas{width:calc(var(--u)*28);height:auto;image-rendering:pixelated;filter:grayscale(1) brightness(.4)}#rsun canvas.got{filter:none}
+.dol{display:flex;gap:calc(var(--u)*8);align-items:center;justify-content:center;max-width:min(97vw,calc(var(--u)*400));max-height:97vh}.dol.tek{flex-direction:column;gap:calc(var(--u)*4)}
+.dol>*,.card>*{flex-shrink:0}#ddizi{flex-shrink:1!important;min-height:0}.dol .on,.dol .yan{display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*4)}.dol .on{width:calc(var(--u)*130)}.dol small{font-size:calc(var(--u)*12);color:var(--kemik)}
+#dcv{-webkit-mask:linear-gradient(#0000,#000 22%);mask:linear-gradient(#0000,#000 22%);width:calc(var(--u)*104);height:calc(var(--u)*84);image-rendering:pixelated;background:radial-gradient(ellipse at 50% 92%,#ffb84a55,#ffb84a11 55%,#0000 72%)}#dad,#ead{color:var(--isik)}#dko{line-height:1.15;min-height:2.3em}
+#dizi{display:grid;grid-template-columns:repeat(5,calc(var(--u)*38));gap:calc(var(--u)*3)}#ddizi{display:grid;grid-template-columns:repeat(auto-fill,calc(var(--u)*38));gap:calc(var(--u)*2);width:min(90vw,calc(var(--u)*318));justify-content:center;overflow:auto;touch-action:pan-y;scrollbar-width:none}
+.goz{position:relative;width:calc(var(--u)*38);height:calc(var(--u)*38);display:grid;place-items:center;background:#2a140e;box-shadow:inset 0 0 0 var(--u) #54301a,inset 0 calc(var(--u)*2) 0 var(--u) #180b08;overflow:hidden}#dizi .goz{height:calc(var(--u)*44)}
+.goz canvas{image-rendering:pixelated;zoom:var(--z,2);max-width:none}.goz canvas.dev{zoom:calc(var(--z,2)*.33)}.goz.kilit canvas{filter:brightness(0) opacity(.55)}.goz.kilit::after{content:"?";position:absolute;color:#a86c3c}
+.goz.sec{background:#7a3a18;box-shadow:inset 0 0 0 var(--u) var(--isik)}.goz.bak{outline:var(--u) solid var(--kemik);outline-offset:calc(var(--u)*-1)}
+#rsopa{display:flex;flex-direction:column;gap:calc(var(--u)*3)}.yeni{display:flex;align-items:center;gap:calc(var(--u)*6);color:var(--isik)}.yeni canvas{height:calc(var(--u)*30);image-rendering:pixelated}
+#yuk{position:absolute;inset:0;display:none;flex-direction:column;gap:14px;align-items:center;justify-content:center;background:var(--gece)}#yuk.on{display:flex}
+@media(max-height:620px) and (min-width:560px){#title{flex-direction:row;justify-content:center;flex-wrap:wrap;align-items:flex-end;align-content:flex-end;padding-bottom:max(10px,env(safe-area-inset-bottom))}#title .row{gap:calc(var(--u)*4)}#title{--u:1.6px;row-gap:5px}#title .btn{min-width:0!important;border-left-width:calc(var(--u)*11);border-right-width:calc(var(--u)*11);border-image-slice:0 11 fill;padding-inline:0}}
+@media(max-height:480px) and (min-width:560px) and (max-width:780px){#title{--u:1.35px;padding-inline:4px}}
+@media(max-height:480px){#map{padding-bottom:max(6px,env(safe-area-inset-bottom))}#map .pano{padding:0;row-gap:0}.card{gap:calc(var(--u)*4);padding:0}h2{font-size:calc(var(--u)*18)}.scr{padding-block:6px}.card p{max-width:46ch;line-height:1.2}.pano{border-width:calc(var(--u)*8)}}
+@media(max-width:480px){h2{font-size:calc(var(--u)*18)}.pano{border-width:calc(var(--u)*9)}#map .row .btn{border-left-width:calc(var(--u)*10);border-right-width:calc(var(--u)*10);border-image-slice:0 10 fill}#map .ok{width:calc(var(--u)*26);border-width:0 calc(var(--u)*7);border-image-slice:0 7 fill}}
+@media(max-aspect-ratio:1/1){.dol{flex-direction:column}#dcv{height:calc(var(--u)*84)}.dol .on{width:auto}}
+@media(max-height:480px){.dol{gap:calc(var(--u)*5)}#dizi .goz{height:calc(var(--u)*38)}#ddizi{width:min(94vw,calc(var(--u)*400));max-height:calc(97vh - var(--u)*86)}#paused .card{display:grid;grid-template-columns:auto auto;justify-items:center;gap:calc(var(--u)*4) calc(var(--u)*10)}#paused .row{display:contents}#paused h2,#result h2,#result .row{grid-column:1/-1}#result .card{display:grid;grid-template-columns:auto auto;gap:calc(var(--u)*4) calc(var(--u)*16);justify-items:center;align-items:center;max-width:96vw;padding:0 calc(var(--u)*6)}#result dl{grid-column:1;grid-row:2/span 2}#rsun{grid-column:2}#rsopa{grid-column:2}}
+@media(max-width:480px){#dizi{--g:min(calc(var(--u)*38),calc((97vw - var(--u)*28)/4));grid-template-columns:repeat(4,var(--g))}#dizi .goz{width:var(--g);height:var(--g)}}
+@media(max-height:480px) and (max-width:780px){.dol .on{width:calc(var(--u)*104)}#dizi{grid-template-columns:repeat(5,calc(var(--u)*35))}#dizi .goz{width:calc(var(--u)*35);height:calc(var(--u)*36)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="game">
+  <canvas id="cv" aria-label="Gümbür oyun alanı"></canvas>
+  <div id="hud"><div id="hearts"></div><div id="tip"></div><button id="pause" aria-label="Duraklat"><svg viewBox="0 0 9 9"><path fill="#140a0a" d="M0 0h4v9H0zM5 0h4v9H5z"/><path d="M1 1h2v7H1zM6 1h2v7H6z"/></svg></button></div>
+  <div id="touch"><div id="tl"><svg viewBox="0 0 9 9"><path d="M5 0h1v9H5zM4 1h1v7H4zM3 2h1v5H3zM2 3h1v3H2zM1 4h1v1H1z"/></svg></div><div id="tr"><svg viewBox="0 0 9 9"><path d="M3 0h1v9H3zM4 1h1v7H4zM5 2h1v5H5zM6 3h1v3H6zM7 4h1v1H7z"/></svg></div><div id="td"><svg viewBox="0 0 9 9"><path d="M0 3h9v1H0zM1 4h7v1H1zM2 5h5v1H2zM3 6h3v1H3zM4 7h1v1H4z"/></svg></div><div id="th"><svg viewBox="0 0 9 9"><path d="M4 0h3v1H4zM3 1h5v1H3zM3 2h6v2H3zM4 4h4v1H4zM3 4h2v1H3zM2 5h2v1H2zM1 6h2v1H1zM0 7h2v2H0z"/></svg></div><div id="tj"><svg viewBox="0 0 9 9"><path d="M4 1h1v1H4zM3 2h3v1H3zM2 3h5v1H2zM1 4h7v1H1zM3 5h3v4H3z"/></svg></div></div>
+  <div class="scr on" id="title"><div class="row"><button class="btn ana" id="play">Oyna</button><button class="btn" id="tomap">Harita</button></div><div class="row"><button class="btn" id="ts">Sopalar</button><button class="btn" id="ty">Yemekler</button></div><div class="row"><button class="btn" id="tt"></button><button class="btn" id="ses"></button></div></div>
+  <div class="scr" id="map"><div class="pano"><button class="btn ok" id="ml" aria-label="Önceki bölüm">&lt;</button><div><div id="mad"></div><div id="mbi"></div></div><button class="btn ok" id="mr" aria-label="Sonraki bölüm">&gt;</button><div class="row"><button class="btn ana" id="mgo">Oyna</button><button class="btn" id="mbas">Baştan</button><button class="btn" id="back">Geri</button></div></div></div>
+  <div class="scr" id="story"><div class="card pano"><h2></h2><p></p><button class="btn ana" id="go">Hadi</button></div></div>
+  <div class="scr" id="paused"><div class="card pano"><h2>Mola</h2><div class="row"><button class="btn ana" id="resume">Devam et</button><button class="btn" id="menu">Ana menü</button></div><div class="row"><button class="btn" id="again">Baştan başla</button><button class="btn" id="quit">Harita</button></div><div class="row"><button class="btn" id="ps">Sopalar</button><button class="btn" id="py">Yemekler</button></div><button class="btn" id="bt"></button><div class="row"><button class="btn" id="bm"></button><button class="btn" id="bs"></button></div><button class="btn" id="bf">Tam ekran</button></div></div>
+  <div class="scr" id="result"><div class="card pano"><h2></h2><div id="rsun"></div><dl></dl><div id="rsopa" hidden></div><div class="row"><button class="btn ana" id="next">Sonraki bölüm</button><button class="btn" id="retry">Tekrar</button><button class="btn" id="rmap">Harita</button></div></div></div>
+  <div class="scr" id="bitti"><div class="card pano"><h2>Canlar bitti</h2><p>Gonca bir tas çorba içirdi, 5 can yine yerinde. Bölüm baştan başlıyor; sopaların, puanların ve güneş taşların duruyor.</p><div class="row"><button class="btn ana" id="btek">Baştan dene</button><button class="btn" id="bhar">Harita</button></div></div></div>
+  <div class="scr" id="dolap"><div class="pano dol"><div class="on"><h2>Sopalar <small id="dsay"></small></h2><canvas id="dcv" width="104" height="84"></canvas><div id="dad"></div><p id="dko"></p></div><div class="yan"><div id="dizi"></div><button class="btn ana" id="dgeri">Tamam</button></div></div></div>
+  <div class="scr" id="defter"><div class="pano dol tek"><h2>Yemek defteri</h2><div id="ead"></div><div id="ddizi"></div><button class="btn ana" id="egeri">Tamam</button></div></div>
+  <div id="yuk"><span>Yükleniyor</span><button class="btn ana" id="yeni" hidden>Yeniden dene</button></div>
+</div>
+<script src="src/levels.js"></script>
+<script src="src/core.js"></script>
+<script src="src/art.js"></script>
+<script src="src/tema-veri.js"></script>
+<script src="src/tema.js"></script>
+<script src="src/piksel.js"></script>
+<script src="src/muzik.js"></script>
+<script src="src/audio.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>

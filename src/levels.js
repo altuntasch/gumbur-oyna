@@ -1,0 +1,348 @@
+// GÜMBÜR — bölüm verisi. Her bölüm soldan sağa, küçük parçalar halinde kurulur.
+// Yeni bölüm eklemek için STAGES dizisine bir kayıt eklemek yeterli.
+(function (G) {
+  const T = 64, H = 16; // karo boyu (birim), bölüm yüksekliği (karo)
+  G.T = T; G.H = H;
+
+  class Builder {
+    constructor(theme) {
+      Object.assign(this, { theme, cols: [], ceil: [], h: 4, m: 0, c: 0, one: [], boxes: [], cracks: [], movers: [], foods: [], ents: [], tips: [], cps: [], springs: [], icicles: [], geysers: [], zulas: [], kapilar: [], bolgeler: [], odalar: [], oduller: [], goal: null, boss: null });
+    }
+    _push(n, h) { this.m = this.cols.length; for (let i = 0; i < n; i++) { this.cols.push(h); this.ceil.push(this.c); } return this; }
+    X(dx) { return (this.m + dx + .5) * T; }
+    Y(up) { return (H - this.h - up) * T; }
+    // zemin: n karo geniş, h karo yüksek
+    g(n, h = this.h) { this.h = h; return this._push(n, h); }
+    gap(n) { return this._push(n, 0); }
+    roof(c) { this.c = c; return this; }
+    // tek yönlü platform, ada, çatlak blok
+    p(dx, up, w) { this.one.push({ x: this.m + dx, y: H - this.h - up, w }); return this; }
+    box(dx, up, w, th = 1) { this.boxes.push({ x: this.m + dx, y: H - this.h - up, w, th }); return this; }
+    br(dx, up, w = 1, hh = 1, food) { for (let i = 0; i < w; i++) for (let j = 0; j < hh; j++) this.cracks.push({ x: this.m + dx + i, y: H - this.h - 1 - up - j, food }); return this; }
+    // hareketli / ufalanan platform
+    mv(dx, up, w, ax, ay, per = 4, ph = 0) { this.movers.push({ kind: 'mv', bx: (this.m + dx) * T, by: this.Y(up), w: w * T, ax: ax * T, ay: ay * T, per, ph }); return this; }
+    cr(dx, up, w = 2) { this.movers.push({ kind: 'cr', bx: (this.m + dx) * T, by: this.Y(up), w: w * T, ax: 0, ay: 0, per: 1, ph: 0 }); return this; }
+    f(dx, up, kind, n = 1, step = 1) { for (let i = 0; i < n; i++) this.foods.push({ x: this.X(dx + i * step), y: this.Y(up + .5), kind }); return this; }
+    arc(dx, up, n, kind = 'bugday', w = 1) { for (let i = 0; i < n; i++) { const k = n > 1 ? i / (n - 1) : .5; this.foods.push({ x: this.X(dx + i * w), y: this.Y(up + .5 + Math.sin(k * Math.PI) * 1.3), kind }); } return this; }
+    hid(dx, up, kind = 'bal') { this.foods.push({ x: this.X(dx), y: this.Y(up + .5), kind, hidden: true }); return this; }
+    // zula: vurdukça yemek fırlatır. yem: her vuruş boşlukla ayrılır, aynı vuruşta çıkanlar + ile. tip: kutuk kaya cali kafa agac gizli kup totem yuva kovan
+    z(dx, tip, yem, up = 0) { this.zulas.push({ x: this.X(dx), y: this.Y(up), up, tip, yem: yem.split(' ').map(q => q.split('+')) }); return this; }
+    sun(dx, up) { this.foods.push({ x: this.X(dx), y: this.Y(up + .5), kind: 'gunes' }); return this; }
+    // ödül: can, kalp, torba, biber, pazi, tuy. Kotaya ve yemek yüzdesine girmez
+    o(dx, up, kind) { this.oduller.push({ x: this.X(dx), y: this.Y(up + .5), kind: 'o-' + kind }); return this; }
+    e(type, dx, up = 0) { this.ents.push({ type, x: this.X(dx), y: this.Y(up) }); return this; }
+    cp(dx) { this.cps.push({ x: this.X(dx), y: this.Y(0) }); return this; }
+    sp(dx, up = 0) { this.springs.push({ x: this.X(dx), y: this.Y(up) }); return this; }
+    ic(dx, up) { this.icicles.push({ x: this.X(dx), y: up == null ? this.c * T : this.Y(up) }); return this; }
+    gy(dx, ph = 0) { this.geysers.push({ x: this.X(dx), y: this.Y(0), ph }); return this; }
+    tip(dx, id) { this.tips.push({ x: this.X(dx), id }); return this; }
+    // bölge: buradan başlayarak ışık ve toprak. tür: 0 kıyı, 1 gün batımı, 2 ay ışığı, 3 kar, 4 mağara, 5 buz mağarası, 6 kor
+    b(k) { this.bolgeler.push([this.cols.length, k]); return this; }
+    // mağara ağzı: aynı adı taşıyan iki kapı birbirine çıkar. giz: önündeki kaya kırılınca görünür
+    kapi(dx, ad, up = 0, giz) { const k = { x: this.X(dx), y: this.Y(up), up, ad, z: -1 }; if (giz) { k.z = this.zulas.length; this.z(dx, 'kaya', giz, up); } this.kapilar.push(k); return this; }
+    // oda: ana yolun sağına eklenen ayrı yer, yalnız kapıdan girilir. En az 26 karo geniş olmalı (kamera içinde kalır)
+    oda(k, f) { if (!this.ana) this.ana = this.cols.length; this.c = 0; this._push(2, 30); const x0 = this.cols.length; this.b(k); this.h = 4; f(this); this.odalar.push({ x0, x1: this.cols.length, k }); this.c = 0; return this; }
+    end(dx) { this.goal = { x: this.X(dx), y: this.Y(0) }; return this; }
+    arena(type, plats) { this.g(2, 13).g(24, 4); if (plats) plats(this); this.boss = { type, x: this.X(18), y: this.Y(0) }; const m = this.m; this.g(2, 13); this.m = m; this.h = 4; return this; }
+  }
+
+  G.LANDS = ['Nar Vadisi', 'Kırağı Diyarı', 'Kor Dağı'];
+  // sd: zeminin inişli çıkışlı biçimini belirleyen sayı. Değişirse bölüm yeniden denenmeli.
+  G.STAGES = [
+    // ───────── 1. DİYAR ─────────
+    { name: 'Nar Vadisi', theme: 0, sd: 0, make: b => b.b(0)
+      .g(14).tip(2, 'move').f(7, 1, 'bugday', 4).z(12, 'cali', 'nar+nar mantar')
+      .g(6, 5).tip(-2, 'jump').f(1, 1, 'bugday', 3)
+      .g(12, 4).tip(1, 'hit').e('pit', 7).f(3, 1, 'mantar').f(10, 1, 'mantar')
+      .gap(2).arc(-1, 1, 4)
+      .g(13).e('pit', 4).e('pit', 7).tip(1, 'bat').p(4, 2, 4).f(4, 2, 'nar', 4).hid(11, 2, 'bal').z(2, 'kutuk', 'nar mantar+mantar but')
+      .g(10, 4).tip(1, 'zula').z(3, 'agac', 'karpuz nar+nar karpuz').z(7, 'gizli', 'simit+simit', 3).f(4, 1, 'mantar', 3)
+      .g(5, 6).f(1, 1, 'bugday', 3)
+      .g(9, 4).br(5, 0, 1, 4, 'nar').tip(1, 'break').f(7, 1, 'mantar', 2)
+      .gap(3).arc(-1, 2, 5)
+      .g(12).cp(2).e('pit', 7).e('pit', 10).p(5, 2, 3).p(8, 4, 3).f(8, 4, 'nar', 3).p(5, 7, 2).o(5.5, 7, 'can')
+      .g(12, 5).tip(2, 'kapi').kapi(6, 'a').f(1, 1, 'bugday', 3).z(10, 'cali', 'mantar+mantar bal')
+      .gap(4).mv(0, 0, 2, 2, 0, 4).f(1, 2, 'bugday', 2)
+      .g(14, 4).tip(1, 'slam').br(5, 0, 3, 1, 'bal').box(4, 5, 5).sun(6, 5).sp(2).e('uc', 10, 3).f(10, 1, 'mantar', 3)
+      .g(4, 6).g(4, 8).f(1, 1, 'nar', 2)
+      .g(12, 5).e('dik', 6).tip(1, 'spike').f(3, 1, 'mantar').p(7, 2, 3).f(7, 2, 'bugday', 3)
+      .gap(3).p(1, 1, 1).f(1, 1, 'nar')
+      .g(10, 5).cp(1).e('tuk', 8).tip(3, 'seed').f(5, 1, 'mantar', 2)
+      .g(3, 7).f(1, 1, 'bugday')
+      .gap(4).arc(0, 1, 4, 'nar')
+      .g(16, 4).e('pit', 4).e('dik', 8).e('pit', 11).tip(2, 'bounce').p(3, 5, 4).sun(4, 5).f(5, 5, 'bal', 2).f(12, 1, 'bugday', 3)
+      .g(24, 4).sp(2).box(4, 6, 4).f(4, 6, 'nar', 3).p(10, 7, 3).f(10, 7, 'simit', 3).p(15, 7, 5).z(18, 'kutuk', 'cay simit+simit but', 7).e('boga', 12).o(8, 1, 'biber').f(9, 1, 'bugday', 4).z(21, 'kafa', 'yumurta but simit+simit')
+      .g(6, 6).hid(2, 2, 'bal').f(1, 1, 'mantar', 3)
+      .gap(3).arc(-1, 2, 5)
+      .g(12, 5).e('uc', 4, 3).e('asirgan', 9).f(6, 1, 'nar', 3).kapi(2, 'b')
+      .g(14, 4).z(4, 'kaya', 'mantar baklava+baklava karpuz but').end(9)
+      .oda(4, b => b.roof(3).g(9, 4).kapi(2, 'a').f(5, 1, 'mantar', 3).z(7, 'gizli', 'baklava+cay', 2)
+        .g(7, 6).e('orumcek', 4, 5.2).f(1, 1, 'bal', 2)
+        .gap(4).mv(0, 0, 2, 2, 0, 3.6).arc(-1, 2, 6, 'nar')
+        .g(12, 5).e('uc', 5, 3).p(3, 2, 3).p(6, 4, 3).sun(7, 4).z(10, 'kaya', 'yumurta karpuz+karpuz but').f(3, 1, 'mantar', 3)
+        .g(9, 4).e('dik', 3).o(5, 3, 'kalp').o(1, 3, 'torba').kapi(6, 'b').f(1, 1, 'simit', 3)) },
+    { name: 'Kemik Geçidi', theme: 0, sd: 1, make: b => b.b(1)
+      .g(10).f(4, 1, 'bugday', 3).e('pit', 8).z(2, 'kafa', 'nar mantar+mantar but')
+      .g(4, 6).g(6, 8).e('tuk', 4).f(1, 1, 'mantar', 2)
+      .gap(3).arc(-1, 1, 5)
+      .g(8, 6).e('uc', 4, 3).f(2, 1, 'nar', 3).z(6, 'kutuk', 'simit cay+mantar but')
+      .gap(6).e('balik', 1).mv(1, 0, 2, 1.5, 0, 4).f(2, 2, 'bugday', 2).e('balik', 4.5)
+      .g(12, 5).cp(1).e('dik', 6).e('pit', 9).p(3, 2, 3).p(6, 4, 3).sun(7, 4).p(9, 7, 2).o(9.5, 7, 'torba').f(3, 2, 'mantar', 3)
+      .gap(3).p(1, 2, 1).f(1, 2, 'nar')
+      .g(5, 7).f(1, 1, 'bugday', 3)
+      .g(12, 4).tip(1, 'boga').e('boga', 8).f(2, 1, 'mantar', 2).p(4, 3, 3).f(4, 3, 'nar', 3).z(1, 'cali', 'nar+nar mantar+nar')
+      .g(9, 5).e('asirgan', 2).kapi(4, 'a', 0, 'yumurta baklava+baklava').z(7, 'gizli', 'karpuz+karpuz', 2)
+      .g(3, 7).hid(1, 2, 'bal')
+      .gap(4).mv(1, 0, 2, 0, 1.5, 3.4).f(1, 3, 'bugday', 2)
+      .g(9, 7).cp(1).e('tuk', 7).e('kurbaga', 4).f(3, 1, 'mantar', 3)
+      .gap(3).e('balik', 1)
+      .g(4, 6).gap(3).e('balik', 1).arc(0, 2, 3, 'nar')
+      .g(4, 6).gap(3).e('balik', 1)
+      .roof(3).g(14, 5).e('orumcek', 2, 6.2).e('pit', 5).e('pit', 7).e('dik', 11).o(3, 1, 'pazi').p(4, 3, 6).f(4, 3, 'bugday', 6).br(12, 0, 1, 3, 'nar')
+      .roof(0).g(8, 5).sp(2).box(4, 6, 4).f(4, 6, 'bal', 4).f(5, 1, 'mantar', 2)
+      .gap(3).p(0, 6, 3).f(0, 6, 'nar', 3).g(6, 5).p(1, 7, 4).kapi(3, 'c', 7).z(3, 'agac', 'karpuz yumurta+nar karpuz').f(1, 1, 'bugday', 2)
+      .gap(7).cp(-5).mv(0, 0, 2, 1, 0, 3.6).mv(4, 1, 2, 1, 0, 3.6, .5).arc(1, 2, 5)
+      .g(10, 6).e('uc', 3, 3).e('uc', 7, 3).e('boga', 8).f(2, 1, 'nar', 3).kapi(1, 'b')
+      .g(4, 4).br(0, 0, 4, 1, 'bal').g(6, 6).f(1, 1, 'mantar', 3)
+      .g(4, 8).f(0, 1, 'bugday', 3)
+      .g(14, 4).e('dik', 3).kapi(5, 'd').end(10)
+      .oda(4, b => b.roof(3).g(8, 5).kapi(2, 'a').f(4, 1, 'mantar', 3)
+        .gap(3).p(1, 1, 1).f(1, 1, 'nar')
+        .g(7, 6).e('tuk', 5).z(2, 'kafa', 'but simit+simit')
+        .g(6, 4).e('orumcek', 5, 7.2).br(2, 0, 1, 4, 'bal').f(3, 1, 'yumurta', 3)
+        .gap(5).cr(0, 1, 2).cr(3, 2, 2).arc(0, 3, 5, 'mantar')
+        .g(6, 7).o(4, 3, 'can').sun(3, 1).z(1, 'gizli', 'cay+simit+cay', 1)
+        .g(9, 4).e('pit', 3).e('pit', 5).kapi(6, 'b').f(2, 1, 'nar', 3))
+      .oda(1, b => b.g(6, 5).kapi(2, 'c').f(3, 1, 'bal', 2)
+        .gap(3).p(0, 1, 3).f(0, 1, 'simit', 3).gap(3).mv(0, 2, 2, 1, 0, 3).gap(3).p(0, 3, 3).f(0, 3, 'baklava', 3).e('uc', 1, 6)
+        .gap(3).mv(0, 3, 2, 0, 2, 3).f(0, 5, 'nar', 2).gap(4).p(0, 5, 4).sun(2, 5).z(1, 'kutuk', 'cay+cay but', 5)
+        .gap(4).p(1, 3, 2).f(1, 3, 'karpuz', 2).p(1, 6, 2).o(1.5, 6, 'kalp')
+        .g(7, 5).kapi(4, 'd').z(2, 'cali', 'bal nar+nar')) },
+    { name: 'Derin Orman', theme: 0, sd: 40, make: b => b.b(0)
+      // sisli kıyı
+      .g(13).z(5, 'kutuk', 'nar mantar+mantar but').f(6, 1, 'nar', 4).z(11, 'cali', 'nar+nar mantar+nar')
+      .g(6, 5).f(1, 1, 'mantar', 3)
+      .g(13, 4).tip(3, 'raptor').z(2, 'agac', 'karpuz nar+nar karpuz').e('pit', 8).p(4, 2, 4).f(4, 2, 'nar', 4).z(6, 'gizli', 'simit+simit', 3).hid(11, 2)
+      .gap(3).arc(-1, 1, 5, 'mantar')
+      .g(12, 5).z(1, 'kaya', 'yumurta yumurta+yumurta baklava but').e('pit', 5).e('kurbaga', 9).p(3, 2, 3).p(7, 4, 3).sun(8, 4).p(4, 7, 2).o(4.5, 7, 'torba').f(3, 2, 'mantar', 3).z(11, 'gizli', 'cay+cay')
+      .g(5, 7).f(1, 1, 'nar', 3).z(2, 'cali', 'mantar+mantar bal')
+      .gap(6).mv(0, 0, 2, 1.5, 0, 3.8).mv(4, 0, 2, 0, 1.2, 3.4).f(1, 2, 'mantar', 4)
+      // gün batımı ovası
+      .b(1).g(15, 6).cp(2).tip(5, 'boga').z(4, 'kafa', 'yumurta but simit+simit').e('boga', 11).p(6, 3, 3).f(6, 3, 'nar', 3).z(7, 'gizli', 'baklava+cay+baklava', 4).z(14, 'agac', 'nar karpuz+nar')
+      .g(9, 4).br(6, 0, 1, 4, 'bal').f(2, 1, 'mantar', 3).z(3, 'gizli', 'but')
+      .gap(3).p(1, 1, 1).f(1, 1, 'nar')
+      .g(11, 5).e('uc', 5, 3).e('dik', 8).o(3, 3, 'biber').tip(3, 'spike').f(2, 1, 'mantar', 2).z(1, 'kutuk', 'simit cay+mantar but').z(10, 'cali', 'nar mantar+mantar')
+      .g(8, 5).sp(2).box(4, 6, 4).f(4, 6, 'bal', 4).e('pit', 6).z(4, 'kaya', 'mantar baklava+baklava karpuz but')
+      .gap(6).cr(0, 0, 2).cr(3, 1, 2).arc(0, 2, 6, 'nar')
+      // ay ışığında bataklık
+      .b(2).g(13, 6).cp(2).e('kurbaga', 7).e('kurbaga', 10).o(2, 3, 'tuy').p(6, 3, 4).f(6, 3, 'mantar', 4).z(4, 'agac', 'karpuz yumurta+nar karpuz').z(12, 'gizli', 'simit+cay+simit')
+      .g(9, 6).kapi(4, 'a', 0, 'mantar baklava+baklava').f(6, 1, 'nar', 2).e('asirgan', 7)
+      .g(4, 8).f(1, 1, 'nar', 2).hid(2, 2)
+      .gap(4).mv(1, 0, 2, 0, 1.6, 3.2).f(1, 2, 'mantar', 2)
+      .g(12, 6).e('boga', 8).e('uc', 4, 3).p(4, 3, 3).sun(5, 4.6).p(8, 6, 2).o(8.5, 6, 'can').f(1, 1, 'nar', 2).z(2, 'kafa', 'cay baklava+baklava but').z(11, 'kutuk', 'nar+nar mantar but')
+      .g(5, 4).f(1, 1, 'mantar', 3).z(2, 'gizli', 'karpuz+karpuz')
+      .g(4, 6).gap(3).arc(-1, 2, 5, 'nar')
+      .g(18, 5).kapi(3, 'b').e('dik', 7).e('kurbaga', 9).f(5, 1, 'mantar', 2).z(1, 'cali', 'bal nar+nar').z(11, 'kaya', 'simit cay+baklava karpuz+karpuz but').end(14)
+      .oda(4, b => b.roof(4).g(7, 5).kapi(2, 'a').f(4, 1, 'mantar', 2)
+        .g(6, 3).e('orumcek', 4, 7.2).z(1, 'gizli', 'bal+bal', 1).f(3, 1, 'nar', 2)
+        .roof(3).gap(4).mv(0, 0, 2, 2, 0, 3).e('balik', 3).f(1, 2, 'simit', 2)
+        .g(5, 5).sp(2).box(4, 5, 4).z(6, 'kaya', 'yumurta+yumurta but', 5).g(6, 4).e('dik', 3).f(1, 1, 'bal', 3)
+        .gap(3).p(0, 6, 3).f(0, 6, 'nar', 3).g(8, 5).p(1, 5, 3).sun(2, 5).e('tuk', 5).o(4, 3, 'kalp').kapi(6, 'b')) },
+    { name: 'Gurgur Bataklığı', theme: 0, sd: 2, make: b => b.b(2).arena('gurgur', a => a.p(3, 3, 4).p(17, 3, 4)) },
+    // ───────── 2. DİYAR ─────────
+    { name: 'Kırağı Yamacı', theme: 1, sd: 3, make: b => b.b(3)
+      .g(12).tip(2, 'ice').f(6, 1, 'bugday', 4).z(4, 'cali', 'nar+nar mantar')
+      .g(6, 6).e('paytak', 4).f(1, 1, 'balik', 2)
+      .g(5, 8).f(1, 1, 'mantar', 3)
+      .gap(3).arc(-1, 1, 5, 'balik')
+      .g(10, 6).e('uc', 5, 3).e('dik', 7).f(3, 1, 'nar', 2).z(1, 'kutuk', 'cay+cay simit but')
+      .gap(3).p(1, 2, 1).f(1, 2, 'balik')
+      .g(10, 7).cp(1).e('tuk', 8).p(3, 3, 3).f(3, 3, 'mantar', 3).hid(5, 1, 'bal')
+      .g(12, 4).e('boga', 8).p(2, 2, 3).p(6, 4, 3).sun(7, 4).p(3, 7, 2).o(3.5, 7, 'can').f(3, 1, 'balik', 3).z(11, 'gizli', 'baklava+baklava', 1)
+      .g(9, 5).kapi(4, 'a').f(6, 1, 'nar', 2)
+      .g(3, 6).gap(4).e('balik', 1).e('balik', 3).mv(1, 0, 2, 1, 0, 3.4).f(1, 2, 'bugday', 2)
+      .g(4, 6).gap(4).mv(1, 0, 2, 0, 2, 4).f(1, 3, 'nar', 2)
+      .g(8, 8).cp(1).e('paytak', 4).e('paytak', 6).f(3, 1, 'bugday', 3)
+      .g(9, 5).br(6, 0, 1, 4, 'nar').e('dik', 3).f(2, 1, 'balik', 2).hid(8, 2)
+      .g(20, 5).sp(3).box(5, 6, 4).f(5, 6, 'bal', 2).z(8, 'kafa', 'but yumurta+yumurta', 6).p(11, 6, 3).f(11, 6, 'balik', 3).p(16, 7, 3).f(16, 7, 'simit', 3).e('paytak', 10).e('boga', 14).o(4, 1, 'pazi').f(10, 1, 'bugday', 4).z(18, 'agac', 'karpuz nar+nar karpuz')
+      .gap(6).cr(1, 0, 2).cr(4, 1, 1).tip(-3, 'crumble').arc(0, 2, 6)
+      .g(10, 6).e('uc', 3, 3).e('tuk', 8).o(5, 3, 'tuy').f(2, 1, 'mantar', 3)
+      .gap(3).e('balik', 1)
+      .g(12, 6).cp(1).e('boga', 9).e('pit', 5).p(4, 3, 4).f(4, 3, 'nar', 4).z(11, 'kaya', 'mantar baklava+baklava but')
+      .g(10, 6).kapi(4, 'b').f(1, 1, 'balik', 2).e('asirgan', 6).z(8, 'cali', 'nar bal')
+      .g(4, 8).g(3, 10).f(0, 1, 'bugday', 3)
+      .gap(4).arc(0, 0, 4, 'balik')
+      .g(8, 7).e('dik', 3).br(5, 0, 3, 1, 'bal').sun(6, 3.5)
+      .g(14, 5).e('paytak', 4).e('uc', 6, 3).z(7, 'kutuk', 'simit+simit but').end(11)
+      .oda(5, b => b.roof(3).g(8, 5).kapi(2, 'a').f(4, 1, 'balik', 3)
+        .g(6, 7).ic(3).e('orumcek', 5, 4.4).f(1, 1, 'nar', 2)
+        .gap(3).arc(-1, 1, 5, 'balik')
+        .g(10, 5).ic(3).ic(6).e('dik', 7).p(2, 2, 2).p(5, 4, 3).sun(6, 4).z(9, 'gizli', 'cay+simit+cay', 1).f(2, 1, 'mantar', 4)
+        .gap(4).mv(1, 0, 2, 0, 1.6, 3).f(1, 2, 'bal', 2)
+        .g(9, 6).e('tuk', 3).o(4, 3, 'kalp').o(8, 1, 'torba').kapi(6, 'b').z(2, 'kaya', 'yumurta karpuz+karpuz but')) },
+    { name: 'Buz Mağarası', theme: 1, sd: 4, make: b => b.b(3)
+      .g(8).f(4, 1, 'bugday', 3).z(2, 'cali', 'nar mantar+mantar')
+      .b(5).roof(4).g(12, 4).tip(1, 'icicle').ic(5).ic(8).e('paytak', 9).f(3, 1, 'mantar', 3)
+      .roof(3).g(6, 6).ic(3).e('orumcek', 5, 5.2).f(1, 1, 'balik', 3)
+      .roof(4).gap(3).arc(-1, 1, 5)
+      .g(10, 5).e('dik', 5).ic(3).ic(7).p(4, 3, 3).f(4, 3, 'nar', 3).p(7, 6, 2).o(7.5, 6, 'can').z(9, 'kutuk', 'cay+cay but')
+      .gap(6).cp(-1).mv(0, 0, 2, 1, 0, 3.4).mv(4, 0, 2, 0, 1.2, 3).f(2, 2, 'balik', 2)
+      .roof(3).g(12, 5).e('tuk', 9).e('uc', 4, 3).ic(6).f(2, 1, 'mantar', 3).hid(11, 2).z(3, 'gizli', 'baklava+baklava', 1)
+      .g(10, 5).kapi(4, 'a', 0, 'simit karpuz+karpuz').f(7, 1, 'balik', 2)
+      .g(8, 7).ic(2).ic(4).ic(6).f(1, 1, 'bugday', 6)
+      .roof(2).gap(4).cr(1, 0, 2).f(1, 2, 'nar', 2)
+      .g(5, 7).cp(1).e('orumcek', 3.4, 5.4).f(3, 1, 'balik')
+      .g(14, 4).e('boga', 10).e('paytak', 5).ic(4).ic(8).p(3, 2, 2).p(6, 4, 3).p(10, 6, 2).sun(11, 6).f(6, 4, 'mantar', 3).z(1, 'kafa', 'yumurta but simit+simit')
+      .g(4, 6).br(2, 0, 1, 4, 'nar')
+      .gap(3).e('balik', 1).g(3, 6).ic(1).gap(3).e('balik', 1).arc(0, 2, 3, 'balik')
+      .g(8, 6).cp(1).e('dik', 5).sp(6).f(3, 1, 'bugday', 2)
+      .g(8, 9).f(1, 1, 'nar', 3).br(4, 0, 1, 2, 'bal').sun(6, 1)
+      .roof(3).gap(8).cr(1, -1, 2).cr(4, -2, 2).cr(6, -2, 1).f(1, 1, 'balik', 5)
+      .g(12, 6).e('uc', 3, 3).e('orumcek', 7, 5.2).e('tuk', 10).o(6, 3, 'biber').ic(5).f(3, 1, 'mantar', 3).z(2, 'kaya', 'nar baklava+cay but')
+      .g(9, 6).kapi(4, 'b').e('asirgan', 6).f(6, 1, 'mantar', 2)
+      .g(9, 4).cp(1).br(4, 0, 3, 2, 'bugday').e('paytak', 7).hid(2, 2)
+      .g(4, 6).gap(4).mv(1, 0, 2, 0, 1.5, 3).e('balik', 0).f(1, 3, 'nar', 2)
+      .g(6, 6).e('boga', 4).box(2, 4, 3).f(2, 4, 'bal', 3)
+      .roof(0).b(3).g(14, 4).z(4, 'agac', 'karpuz nar+nar karpuz').end(9).f(3, 1, 'balik', 3)
+      .oda(4, b => b.roof(3).g(8, 4).kapi(2, 'a').f(4, 1, 'mantar', 3)
+        .g(6, 6).e('pit', 2).z(4, 'kutuk', 'nar+nar simit but')
+        .g(6, 8).f(1, 1, 'bal', 3).e('tuk', 4).o(5, 1, 'tuy')
+        .gap(4).cr(1, -1, 2).arc(0, 1, 4, 'karpuz')
+        .g(12, 4).e('boga', 7).p(2, 3, 3).p(6, 5, 3).sun(7, 5).z(10, 'gizli', 'baklava+cay+baklava', 1).f(2, 1, 'nar', 3)
+        .g(8, 5).e('dik', 2).o(3, 3, 'torba').o(7, 1, 'kalp').kapi(5, 'b').f(1, 1, 'simit', 3)) },
+    { name: 'Buzdiş Geçidi', theme: 1, sd: 5, make: b => b.b(3).arena('buzdis', a => a.p(4, 3, 4).p(16, 3, 4)) },
+    // ───────── 3. DİYAR ─────────
+    { name: 'Bazalt Merdiven', theme: 2, sd: 6, make: b => b.b(1)
+      .g(10).tip(2, 'geyser').f(4, 1, 'bugday', 3).gy(8, 0).z(2, 'kutuk', 'nar mantar+mantar but')
+      .g(4, 6).g(4, 8).f(1, 1, 'nar', 2).e('korbocek', 2)
+      .gap(3).e('balik', 1).arc(-1, 1, 5)
+      .g(10, 7).gy(3, 0).gy(6, .5).e('dik', 8).p(7, 3, 2).p(3, 5, 2).o(3.5, 5, 'can').f(4, 1, 'mantar', 2)
+      .gap(5).cr(0, 0, 2).cr(3, 1, 2).arc(0, 2, 5)
+      .g(9, 7).cp(1).e('uc', 4, 3).e('tuk', 7).f(3, 1, 'balik', 3).z(5, 'gizli', 'simit+cay', 1)
+      .g(12, 4).e('boga', 9).o(5, 1, 'pazi').p(3, 2, 2).p(6, 4, 3).p(10, 6, 2).f(6, 4, 'nar', 3).sun(10, 6).f(2, 1, 'bugday', 3).z(1, 'kafa', 'yumurta but simit+simit')
+      .g(9, 5).kapi(4, 'a').f(6, 1, 'mantar', 2)
+      .gap(6).mv(0, 0, 2, 1, 0, 3).mv(4, 1, 2, 0, 1, 3).e('balik', 3).f(1, 2, 'mantar', 4)
+      .g(6, 6).cp(1).gy(4, .3).f(2, 1, 'bugday')
+      .g(6, 8).br(2, 0, 1, 4, 'nar').e('dik', 4)
+      .b(6).g(6, 5).sp(3).box(6, 7, 3).f(6, 7, 'bal', 3).f(1, 1, 'mantar', 2)
+      .gap(4).p(1, 1, 2).p(1, 7, 2).f(1, 7, 'baklava', 2).f(1, 1, 'balik', 2).e('balik', 0).e('balik', 3)
+      .g(8, 5).p(0, 8, 5).kapi(2, 'c', 8).z(5, 'agac', 'karpuz yumurta+nar karpuz').f(1, 1, 'nar', 3)
+      .roof(3).g(12, 5).e('pit', 3).e('korbocek', 5).e('pit', 7).e('uc', 9, 3).gy(10, .2).p(4, 3, 4).f(4, 3, 'bugday', 4)
+      .roof(0).g(3, 7).gap(3).g(3, 8).gap(3).f(1, 2, 'nar').g(3, 9).f(1, 1, 'nar')
+      .gap(4).cr(1, -1, 2).f(1, 1, 'mantar', 2)
+      .g(10, 6).cp(1).e('boga', 7).e('tuk', 9).hid(4, 2).f(3, 1, 'balik', 3).z(2, 'kaya', 'mantar baklava+baklava but')
+      .g(9, 6).kapi(4, 'b').e('asirgan', 6).f(1, 1, 'nar', 2)
+      .g(5, 4).br(0, 0, 5, 1, 'bal').g(5, 6).f(1, 1, 'simit', 3)
+      .gap(5).mv(0, 0, 2, 1.5, 0, 2.8).arc(0, 2, 5)
+      .g(16, 5).gy(3, 0).gy(5, .33).e('korbocek', 7).kapi(9, 'd').z(15, 'cali', 'nar+nar bal').end(12)
+      .oda(4, b => b.roof(3).g(8, 5).kapi(2, 'a').f(4, 1, 'mantar', 3)
+        .g(7, 4).gy(3, 0).e('orumcek', 5, 7.2).f(1, 1, 'nar', 2)
+        .g(5, 6).z(2, 'kutuk', 'yumurta+yumurta but').gap(5).cr(0, 0, 2).cr(3, 1, 2).e('balik', 2).arc(0, 2, 5, 'balik')
+        .g(8, 6).e('uc', 4, 3).br(5, 0, 1, 4, 'bal').sun(6, 1).f(1, 1, 'karpuz', 3)
+        .g(9, 4).e('dik', 3).o(4, 3, 'torba').o(8, 1, 'kalp').kapi(6, 'b').z(1, 'gizli', 'baklava+baklava', 1).f(2, 1, 'simit', 3))
+      .oda(6, b => b.g(6, 6).kapi(2, 'c').f(4, 1, 'bal', 2)
+        .gap(4).mv(0, 0, 2, 2, 0, 3).gap(3).p(0, 1, 3).f(0, 1, 'nar', 3).gap(3).mv(0, 1, 2, 0, 2, 3).gap(4).p(0, 4, 4).sun(2, 4).z(1, 'kaya', 'cay baklava+baklava but', 4).e('uc', 2, 7)
+        .gap(3).cr(0, 3, 2).o(1, 6, 'kalp').gap(3).cr(0, 2, 2).f(0, 3, 'simit', 2)
+        .g(8, 6).kapi(5, 'd').e('kurbaga', 3).z(1, 'cali', 'nar mantar+mantar')) },
+    { name: 'Kor Nehri', theme: 2, sd: 7, make: b => b.b(6)
+      .g(8).f(4, 1, 'bugday', 3).z(3, 'cali', 'nar+nar mantar')
+      .gap(3).e('balik', 1).g(3, 5).gap(3).e('balik', 1).g(3, 6).f(1, 1, 'nar')
+      .gap(6).mv(0, 0, 2, 1, 0, 3).mv(4, 0, 2, 0, 1.5, 3, .3).f(1, 2, 'balik', 4)
+      .g(10, 6).cp(1).e('tuk', 5).e('korbocek', 8).gy(3, 0).f(4, 1, 'mantar', 3)
+      .g(4, 8).e('kurbaga', 2).gap(4).cr(1, 0, 1).cr(3, 1, 1).f(1, 1, 'nar').f(3, 2, 'nar')
+      .g(12, 8).e('boga', 9).e('uc', 5, 3).p(3, 3, 3).f(3, 3, 'bugday', 3).sun(4, 4.5).p(7, 6, 2).o(7.5, 6, 'can').z(11, 'kafa', 'but simit+simit')
+      .roof(4).g(10, 5).gy(2, 0).gy(4, .25).gy(6, .5).gy(8, .75).f(1, 1, 'balik', 8).hid(9, 2)
+      .g(9, 5).kapi(4, 'a', 0, 'yumurta karpuz+karpuz').f(6, 1, 'mantar', 2)
+      .gap(3).e('balik', 1)
+      .roof(0).g(8, 5).cp(1).br(4, 0, 2, 3, 'nar').e('korbocek', 6).f(2, 1, 'mantar')
+      .gap(8).cr(0, 0, 2).cr(3, 1, 2).cr(6, 2, 2).arc(0, 2, 8)
+      .g(8, 7).e('uc', 2, 3).e('uc', 5, 3).e('dik', 6).o(4, 3, 'tuy').f(2, 1, 'bugday', 3)
+      .g(22, 4).sp(4).box(6, 6, 4).f(6, 6, 'bal', 4).p(12, 7, 3).f(12, 7, 'simit', 3).p(17, 7, 4).z(18, 'kutuk', 'cay baklava+baklava but', 7).e('pit', 3).e('boga', 13).z(10, 'agac', 'karpuz nar+nar karpuz').f(14, 1, 'bugday', 4)
+      .g(4, 6).gap(5).mv(0, 0, 2, 1.5, 0, 2.6).e('balik', 2).f(1, 2, 'nar', 3)
+      .g(12, 6).cp(1).e('pit', 4).e('korbocek', 6).e('dik', 8).e('tuk', 11).o(3, 1, 'biber').gy(9, .4).p(3, 3, 6).f(3, 3, 'mantar', 6)
+      .g(9, 6).e('asirgan', 6).kapi(4, 'b').z(7, 'gizli', 'simit+cay+simit', 1).f(1, 1, 'nar', 2)
+      .g(3, 8).gap(4).mv(1, 0, 2, 0, 2, 3).f(1, 3, 'balik', 2)
+      .g(6, 9).e('boga', 4).br(4, 3, 2, 1, 'bal').sun(5, 4)
+      .gap(6).cr(1, -1, 2).cr(4, -2, 2).e('balik', 3).f(1, 1, 'bugday', 4)
+      .g(16, 5).cp(1).gy(4, 0).e('korbocek', 6).gy(8, .5).e('uc', 9, 3).z(10, 'kaya', 'mantar baklava+baklava karpuz but').end(13)
+      .oda(6, b => b.roof(3).g(8, 5).kapi(2, 'a').f(4, 1, 'nar', 3)
+        .gap(3).e('balik', 1).p(1, 1, 1).f(1, 1, 'bal')
+        .g(9, 6).gy(2, 0).gy(5, .5).e('dik', 7).z(8, 'kafa', 'yumurta+yumurta but')
+        .gap(6).cr(0, 0, 2).cr(3, 1, 2).e('balik', 2).e('balik', 5).arc(0, 2, 6, 'karpuz')
+        .g(8, 7).e('orumcek', 5, 4.6).p(2, 3, 3).sun(3, 3).f(2, 1, 'simit', 3)
+        .g(9, 4).e('pit', 2).e('pit', 4).o(4, 3, 'can').o(8, 1, 'kalp').kapi(6, 'b').z(1, 'gizli', 'baklava+cay', 2)) },
+    { name: 'Közkanat Yuvası', theme: 2, sd: 8, make: b => b.b(6).arena('kozkanat', a => a.p(4, 3, 3).p(17, 3, 3)) },
+  ];
+  // bölüm olmayan sahneler: ana sayfa ve üstünde yürünen harita
+  const YOL = [4, 5, 4, 4, 6, 7, 6, 5, 7, 8];
+  G.SAHNE = {
+    title: { name: '', theme: 0, sd: 0, make: b => b.b(1).g(9, 5).g(20, 4).g(9, 5) },
+    harita: { name: '', theme: 0, sd: 11, make: b => { b.b(0).g(4, 4); b.duraklar = []; YOL.forEach((h, i) => { if (i === 3) b.b(2); if (i === 4) b.b(3); if (i === 7) b.b(6); b.g(9, h); const x = b.X(4); b.duraklar.push(x); b.cps.push({ x: x + 70, y: b.Y(0) }); if (i % 3 === 1) b.z(7, ['agac', 'cali', 'kutuk'][i % 9 / 3 | 0], 'nar'); }); b.g(6, 8); return b; } },
+  };
+
+  // Zemin karo değil, 8 birimlik hücrelerden oluşan bir yükseklik eğrisidir (her hücrenin sol ve sağ yüksekliği ayrı: uçurumlar keskin kalır).
+  const VOID = 1e5, rnd = s => { const x = Math.sin(s * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+  function surface(b, idx, W) {
+    const N = W * 8, SL = new Float32Array(N), SR = new Float32Array(N), c = b.cols;
+    for (let k = 0; k < N; k++) SL[k] = SR[k] = c[k >> 3] ? (H - c[k >> 3]) * T : VOID;
+    b.SL = SL; b.SR = SR;
+    b.gy = x => { if (x < 0) x = 0; let k = x / 8 | 0; if (k >= N) k = N - 1; const f = x / 8 - k; return SL[k] + (SR[k] - SL[k]) * Math.min(1, f); };
+    if (b.boss) return;
+    // üstünde sabit nesne olan sütunlar düz kalır
+    const flat = new Uint8Array(W), mark = (x, r) => { for (let i = Math.floor(x / T) - r; i <= Math.floor(x / T) + r; i++) if (i >= 0 && i < W) flat[i] = 1; };
+    for (const o of [...b.springs, ...b.cps, ...b.geysers, ...b.kapilar.filter(k => !k.up)]) mark(o.x, 1); if (b.goal) { mark(b.goal.x, 3); }
+    for (const o of b.cracks) if (c[o.x] && H - c[o.x] - o.y <= 4) mark(o.x * T + 9, 1);
+    mark(2.5 * T, 1);
+    const used = new Uint8Array(W);
+    // iki karoya kadar olan basamakların çoğu yamaca dönüşür
+    for (let i = 1; i < W; i++) { const d = c[i] - c[i - 1]; if (!c[i] || !c[i - 1] || !d || Math.abs(d) > 2 || rnd(i * 5.3 + idx) > .82) continue;
+      const up = d > 0, h = Math.abs(d), n = h === 1 ? 2 : 3; let ok = true; for (let k = 0; k <= n; k++) { const q = up ? i - 1 - k : i + k; if (q < 0 || q >= W || c[q] !== c[up ? i - 1 : i] || flat[q] || used[q]) { ok = false; break; } } if (!ok) continue;
+      const x0 = up ? (i - n) * 8 : i * 8, L = n * 8, low = (H - Math.min(c[i], c[i - 1])) * T, f = t => { t = up ? t : 1 - t; return low - h * T * (t * t * (3 - 2 * t) * .6 + t * .4); };
+      for (let k = 0; k < L; k++) { SL[x0 + k] = f(k / L); SR[x0 + k] = f((k + 1) / L); } for (let k = 0; k < n; k++) used[up ? i - 1 - k : i + k] = 1; }
+    // düzlükler tepecik ya da çukura döner
+    let i = 0; while (i < W) { if (!c[i] || flat[i] || used[i]) { i++; continue; } let j = i; while (j < W && c[j] === c[i] && !flat[j] && !used[j]) j++; let a = i; while (j - a >= 3) { const n = Math.min(j - a, 4 + Math.floor(rnd(a * 3.1 + idx) * 4)), A = Math.min(46, n * 8.5) * (rnd(a * 7.7 + idx) < .7 ? 1 : -.55) * (.6 + rnd(a + .5) * .5), L = n * 8, f = t => A * Math.sin(Math.PI * t) ** 2; for (let k = 0; k < L; k++) { SL[a * 8 + k] -= f(k / L); SR[a * 8 + k] -= f((k + 1) / L); } a += n; } i = j; }
+    for (const f of b.foods) { const y = b.gy(f.x); if (y < VOID) f.y = Math.min(f.y, y - 34); }
+    for (const z of b.zulas) { const y = b.gy(z.x); if (y < VOID && z.up <= 0) z.y = y; }
+    for (const k of b.kapilar) { const y = b.gy(k.x); if (y < VOID && !k.up) k.y = y; }
+    for (const e of b.ents) { const y = b.gy(e.x); if (y < VOID && e.type !== 'uc') e.y = Math.min(e.y, y); }
+  }
+  // Her bölümün kendi sofrası: küçük lokmalar, tabaklar, ziyafetler, dev yemekler. Bölüm verisindeki yemekler buradan çeşitlenir
+  const SOFRA = ['bugday nar mantar elma uzum cilek kiraz|simit karpuz yumurta peynir ananas|baklava lokum pasta donut lahmacun|devkarpuz devdonut devpasta', 'bugday nar domates patlican havuc mantar|simit yumurta patates kruvasan karpuz|kebap doner lahmacun pide kofte|devdoner devburger devkarpuz', 'nar mantar elma misir cilek kiraz|kurabiye dondurma krep karpuz sosisli|burger pizza donut pasta kunefe|devburger devpizza devpasta', 'nar mantar elma|simit yumurta krep|but baklava pide|devbut devpizza devdonut',
+    'bugday nar portakal elma havuc muz|corba pilav balik simit yumurta|manti dolma kofte lahmacun baklava|devbaklava devbut devdonut', 'nar mantar portakal uzum cay lokum|balik corba kruvasan kurabiye krep|sushi ramen manti pasta donut|devpasta devpizza devbaklava', 'nar portakal cay|balik corba krep|manti kunefe baklava|devbaklava devbut devpasta',
+    'bugday nar domates misir patlican muz|patates taco sosisli karpuz ananas|kebap doner burger pizza kunefe|devdoner devbut devpizza', 'nar misir kiraz uzum domates ayran|taco sosisli dondurma pilav balik|ramen kebap baklava sushi pide|devbut devburger devbaklava', 'nar misir domates|taco karpuz krep|kebap doner but|devdoner devbut devburger'].map(q => q.split('|').map(k => k.split(' ')));
+  const KATI = { bugday: 0, nar: 0, mantar: 0, balik: 0, simit: 1, cay: 1, yumurta: 1, karpuz: 1, baklava: 2, but: 2 }, EKZULA = { kup: ['K+K', 'M+K', 'M+K+M'], kovan: ['K+K+K', 'bal', 'M+B'], yuva: ['yumurta+yumurta', 'M+M', 'B+K+K'], totem: ['K+K', 'M+M', 'B+K', 'K+M+M+K'] }, YERI = [['kup', 'kovan', 'yuva'], ['kup', 'totem', 'yuva'], ['totem', 'kovan', 'kup'], ['yuva', 'kup', 'totem'], ['kup', 'totem', 'kovan'], ['kup', 'yuva', 'totem'], ['totem', 'kup', 'yuva']];
+  function sofrayiKur(b, i) {
+    const S = SOFRA[i] || SOFRA[0], c = b.cols, yemek = b.yemek = (k, n) => S[k][Math.floor(rnd(n * 3.7 + k * 11 + (+i || 0) * 5) * 997) % S[k].length]; if (b.sahne) return;
+    let g = 0, on = ''; for (const f of b.foods) { if (f.kind !== on) { g++; on = f.kind; } if (!f.hidden && f.kind in KATI) f.kind = yemek(KATI[f.kind], g); }
+    for (const o of b.cracks) if (o.food in KATI) o.food = yemek(KATI[o.food], o.x + o.y);
+    const giz = new Set(b.kapilar.map(k => k.z)); let n = 0, dv = 0; const D = () => S[3][dv++ % S[3].length];
+    b.zulas.forEach((z, j) => { // her zula bir vuruş daha dayanır, kafa ve kayadan dev yemek çıkar
+      const son = z.yem[z.yem.length - 1], tek = son.length === 1 && son[0] === 'but', kat = q => q in KATI ? (KATI[q] ? yemek(KATI[q], ++n * 7 + j) : yemek(0, ++n * 7 + j)) : q; if (tek) z.yem.pop();
+      z.yem = z.yem.map(y => y.map(kat)); z.yem.push([yemek(1, j * 5 + 1), yemek(0, j * 5 + 2), yemek(j & 1, j * 5 + 3)]); if ((z.tip === 'kafa' || z.tip === 'kaya') && !giz.has(j)) z.yem.push([D()]); else if (tek) z.yem.push(['but']);
+    });
+    if (b.boss) return;
+    // boş düzlüklere vurulacak yeni şeyler. Listenin sonuna eklenir: eski yarım kayıtların sırası bozulmaz
+    const T_ = x => x / T - .5, dolu = [...b.springs, ...b.cps, ...b.geysers, ...b.kapilar, ...b.zulas, ...b.ents.filter(e => e.type === 'tuk')].map(o => T_(o.x)); if (b.goal) for (const d of [-2, 0, 2, 4]) dolu.push(T_(b.goal.x) + d); for (const o of b.cracks) dolu.push(o.x);
+    let j = 0, sonx = -9; for (let x = 6; x < c.length - 3; x++) {
+      if (x - sonx < 7 || !c[x] || [-2, -1, 1, 2].some(d => c[x + d] !== c[x]) || dolu.some(q => Math.abs(q - x) < 3) || (b.ceil[x] && 16 - c[x] - b.ceil[x] < 5)) continue;
+      if (b.one.some(o => x > o.x - 2 && x < o.x + o.w + 1 && 16 - c[x] - o.y < 4 && 16 - c[x] - o.y > 0) || b.boxes.some(o => x > o.x - 2 && x < o.x + o.w + 1 && 16 - c[x] - o.y - o.th < 3) || b.odalar.some(o => o.x0 && Math.abs(x - o.x0) < 3)) continue;
+      const Y = YERI[b.tur((x + .5) * T)], tip = Y[j % Y.length], z = { x: (x + .5) * T, y: (H - c[x]) * T, up: 0, tip, yem: EKZULA[tip].map((q, a) => q.split('+').map((k, e) => k in { K: 1, M: 1, B: 1 } ? yemek('KMB'.indexOf(k), x * 3 + a * 5 + e) : k)) };
+      if (j % 5 === 1) z.odul = 'torba'; if (j % 5 === 3) z.odul = ['kalp', 'biber', 'pazi', 'tuy'][(j / 5 | 0) % 4]; b.zulas.push(z); sonx = x; j++;
+      const tepe = z.y - { kup: 98, totem: 136, yuva: 76, kovan: 104 }[tip] - 34; for (const f of b.foods) if (Math.abs(f.x - z.x) < T * 1.1 && f.y > tepe && f.y < z.y + T) f.y = tepe; // üstüne denk gelen yemek tepesine çıkar
+    }
+    b.foods.push(...b.oduller);
+  }
+  G.buildStage = function (i) {
+    const s = G.STAGES[i] || G.SAHNE[i], b = new Builder(s.theme); b.sahne = !G.STAGES[i]; s.make(b); if (b.odalar.length) { b.c = 0; b._push(2, 30); } b.ana = b.ana || b.cols.length; b.odalar.unshift({ x0: 0, x1: b.ana });
+    b.tur = x => { x /= T; let k = b.bolgeler[0][1]; for (const z of b.bolgeler) if (z[0] <= x) k = z[1]; return k; }; b.oda_ = x => b.odalar.find(o => x < (o.x1 + 1) * T) || b.odalar[0];
+    sofrayiKur(b, i); const W = b.cols.length, grid = new Uint8Array(W * H);
+    for (let x = 0; x < W; x++) {
+      for (let y = 0; y < b.ceil[x]; y++) grid[y * W + x] = 1;
+    }
+    for (const o of b.boxes) for (let x = o.x; x < o.x + o.w; x++) for (let y = o.y; y < o.y + o.th; y++) if (x < W) grid[y * W + x] = 1;
+    for (const o of b.one) for (let x = o.x; x < o.x + o.w; x++) if (x < W) grid[o.y * W + x] = 2;
+    for (const o of b.cracks) grid[o.y * W + o.x] = 3;
+    surface(b, s.sd, W);
+    return Object.assign(b, { idx: i, name: s.name, W, grid });
+  };
+})(globalThis.GB = globalThis.GB || {});
