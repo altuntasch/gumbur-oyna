@@ -417,7 +417,7 @@
         if (s.life <= 0) continue;
         if (s.mine) {
           for (const e of this.ents) if (e.st === 'act' && Math.abs(e.x - s.x) < e.hw + s.r && s.y > e.y - e.h - s.r && s.y < e.y + s.r) { this.stunEnt(e, Math.sign(s.vx) * 200, -360); s.life = 0; this.emit('pop', s.x, s.y, { kind: s.kind }); break; }
-          const b = this.boss; if (b && !b.dead && Math.abs(b.x - s.x) < b.hw + s.r && s.y > b.y - b.h - s.r && s.y < b.y + s.r) { s.life = 0; this.emit('pop', s.x, s.y, { kind: s.kind }); if (!(b.open > 0)) this.dazeBoss(2.6); }
+          const b = this.boss; if (b && !b.dead && Math.abs(b.x - s.x) < b.hw + s.r && s.y > b.y - b.h - s.r && s.y < b.y + s.r) { s.life = 0; this.emit('pop', s.x, s.y, { kind: s.kind }); if (!(b.open > 0)) { if (b.type === 'kozkanat' && !b.top) { b.top = 1; b.flash = 0; this.freeze = .06; this.emit('bosshit', s.x, s.y, { dir: Math.sign(s.vx) || 1, top: 1 }); } else this.dazeBoss(b.type === 'kozkanat' ? 2.3 : 2.6); } } // Közkanat iki topta düşer
         } else if (!p.dead && Math.abs(p.x - s.x) < p.hw + s.r - 5 && s.y + s.r - 5 > p.y - p.h && s.y - s.r + 5 < p.y) { this.hurt(s.x - s.vx * .1); if (s.kind !== 'dalga') { s.life = 0; this.emit('pop', s.x, s.y, { kind: s.kind }); } }
       }
       this.shots = this.shots.filter(s => s.life > 0 && s.y < H * T + 100);
@@ -486,13 +486,13 @@
 
     // ── Bölüm sonu canavarları ──
     mkBoss(b) {
-      const d = { gurgur: { hw: 92, h: 150, hp: 10 }, buzdis: { hw: 110, h: 172, hp: 12 }, kozkanat: { hw: 78, h: 120, hp: 15 } }[b.type];
+      const d = { gurgur: { hw: 92, h: 150, hp: 10 }, buzdis: { hw: 110, h: 172, hp: 12 }, kozkanat: { hw: 78, h: 120, hp: 18 } }[b.type];
       this.boss = { type: b.type, x: b.x, y: b.y, floor: b.y, hw: d.hw, h: d.h, hp: d.hp, max: d.hp, vx: 0, vy: 0, face: -1, st: 'intro', t: 0, n: 0, open: 0, hits: 0, sw: 0, flash: 9, dead: 0, ground: true };
       if (b.type === 'kozkanat') { this.boss.y = b.y - 420; }
     }
     rage() { return this.boss.hp <= this.boss.max * .55; }
     bst(s) { const b = this.boss; b.st = s; b.t = 0; }
-    dazeBoss(t) { const b = this.boss; b.open = t; b.hits = 0; b.vx = 0; this.bst('daze'); this.emit('daze', b.x, b.y - b.h); }
+    dazeBoss(t) { const b = this.boss; b.open = t; b.hits = 0; b.top = 0; b.vx = 0; this.bst('daze'); this.emit('daze', b.x, b.y - b.h); }
     hitBoss(n) {
       const b = this.boss, p = this.p;
       if (!(b.open > 0)) { p.vx = -p.face * 420; this.emit('tink', (p.x + b.x) / 2, p.y - 60); return; }
@@ -538,14 +538,14 @@
       } else if (b.st === 'throw') { const N = R ? 4 : 3, k = Math.floor((b.t - .4) / .6); b.face = Math.sign(dx) || 1; if (b.t > .4 && k >= (b.k || 0) && k < N) { b.k = k + 1; const ft = .9, g = 1000; this.shots.push({ kind: 'kartopu', x: b.x + b.face * 100, y: b.y - 120, vx: cl(dx / ft, -700, 700), vy: (this.p.y - 40 - (b.y - 120)) / ft - g * ft / 2, g, r: 24, bat: 1, life: 3 }); this.emit('spit', b.x, b.y - 120); } if (b.t > .8 + N * .6) { b.k = 0; this.bst('warn'); } }
       else this.bst('warn');
     }
-    bs_kozkanat(b, dt, dx) { // uçar, ateş yağdırır, dalar → gagası saplanınca açık verir
-      const R = this.rage(), hy = b.floor - 400;
+    bs_kozkanat(b, dt, dx) { // uçar, koştuğun yere ateş atar, iki kez (öfkelenince üç kez, üçlü ateşle) dalar → gagası saplanınca açık verir
+      const R = this.rage(), hy = b.floor - 360;
       const hover = v => { const tx = cl(this.p.x + Math.sin(this.t * 1.3) * 260, 4 * T, 24 * T); b.x += cl(tx - b.x, -v * dt, v * dt); b.y += cl(hy + Math.sin(this.t * 3) * 18 - b.y, -520 * dt, 520 * dt); b.face = Math.sign(dx) || 1; };
       if (b.st === 'intro') { hover(60); if (b.t > 1.6) { this.bst('rain'); this.emit('roar', b.x, b.y - b.h); } }
-      else if (b.st === 'angry') { hover(260); if (b.t > 1.1) this.bst('rain'); }
-      else if (b.st === 'rain') { hover(230); const N = R ? 6 : 5, iv = R ? .4 : .54, k = Math.floor((b.t - .4) / iv); if (b.t > .4 && k >= (b.k || 0) && k < N) { b.k = k + 1; const sx = b.x + b.face * 50, sy = b.y - 50, ex = this.p.x - sx, ey = this.p.y - 40 - sy, d = Math.hypot(ex, ey) || 1; this.shots.push({ kind: 'ates', x: sx, y: sy, vx: ex / d * 430, vy: ey / d * 430, g: 0, r: 20, bat: 1, life: 3 }); this.emit('fire', sx, sy); } if (b.t > .6 + N * iv) { b.k = 0; this.bst('aim'); } }
-      else if (b.st === 'aim') { if (b.t < .3) { hover(500); b.tx = this.p.x; b.sx = b.x; b.sy = b.y; } if (b.t > (R ? .6 : .8)) { b.sx = b.x; b.sy = b.y; this.bst('dive'); this.emit('screech', b.x, b.y); } }
-      else if (b.st === 'dive') { const k = Math.min(1, b.t / .5); b.x = b.sx + (b.tx - b.sx) * k; b.y = b.sy + (b.floor - b.sy) * k * k; if (k >= 1) { b.y = b.floor; b.vy = 0; this.waves(b.x, b.y, R ? 520 : 430); this.emit('slam', b.x, b.y, { big: 1 }); if (R && b.n < 1) { b.n++; this.bst('up'); } else { b.n = 0; this.dazeBoss(R ? 2.2 : 2.7); } } }
+      else if (b.st === 'angry') { hover(260); if (b.t >= .5 && b.t - dt < .5) { this.waves(b.x, b.floor, 460); this.emit('slam', b.x, b.floor, { big: 1 }); } if (b.t > 1.1) this.bst('rain'); } // havalanırken kanat dalgası
+      else if (b.st === 'rain') { hover(230); const N = R ? 6 : 5, iv = R ? .38 : .5, k = Math.floor((b.t - .4) / iv); if (b.t > .4 && k >= (b.k || 0) && k < N) { b.k = k + 1; const sx = b.x + b.face * 50, sy = b.y - 50, ex = this.p.x + this.p.vx * .3 - sx, ey = this.p.y - 40 - sy, a = Math.atan2(ey, ex), v = R ? 500 : 460; for (const q of R && k % 2 ? [-.3, 0, .3] : [0]) this.shots.push({ kind: 'ates', x: sx, y: sy, vx: Math.cos(a + q) * v, vy: Math.sin(a + q) * v, g: 0, r: 20, bat: 1, life: 3 }); this.emit('fire', sx, sy); } if (b.t > .6 + N * iv) { b.k = 0; this.bst('aim'); } }
+      else if (b.st === 'aim') { if (b.t < .3) { hover(500); b.tx = this.p.x; b.sx = b.x; b.sy = b.y; } if (b.t > (R ? .55 : .7)) { b.sx = b.x; b.sy = b.y; this.bst('dive'); this.emit('screech', b.x, b.y); } }
+      else if (b.st === 'dive') { const k = Math.min(1, b.t / .5); b.x = b.sx + (b.tx - b.sx) * k; b.y = b.sy + (b.floor - b.sy) * k * k; if (k >= 1) { b.y = b.floor; b.vy = 0; this.waves(b.x, b.y, R ? 560 : 490); for (const q of R ? [-430, -210, 210, 430] : [-300, 300]) this.shots.push({ kind: 'ates', x: b.x, y: b.y - 60, vx: q, vy: -820, g: 1500, r: 20, bat: 1, life: 2 }); this.emit('slam', b.x, b.y, { big: 1 }); if (b.n < (R ? 2 : 1)) { b.n++; this.bst('up'); } else { b.n = 0; this.dazeBoss(R ? 1.9 : 2.3); } } }
       else if (b.st === 'up') { hover(200); if (b.t > .8) this.bst('aim'); }
       else this.bst('rain');
     }
