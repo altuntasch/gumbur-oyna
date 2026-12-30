@@ -10,10 +10,12 @@
     }
     _push(n, h) { this.m = this.cols.length; for (let i = 0; i < n; i++) { this.cols.push(h); this.ceil.push(this.c); } return this; }
     X(dx) { return (this.m + dx + .5) * T; }
-    Y(up) { return (H - this.h - up) * T; }
+    Y(up) { return this.kot ? -up * T : (H - this.h - up) * T; } // kayakta yükseklik yamaçtan sayılır, surface() ekler
     // zemin: n karo geniş, h karo yüksek
     g(n, h = this.h) { this.h = h; return this._push(n, h); }
-    gap(n) { return this._push(n, 0); }
+    gap(n, h = this.h) { this._push(n, 0); if (this.kot) { this.h = h; this.kot.push([this.cols.length, h]); } return this; }
+    // kazan kayağı: n karo boyunca h yüksekliğine inen ya da çıkan yamaç. Bir kez kullanılınca bütün bölüm kayak olur
+    yo(n, h = this.h) { if (!this.kot) this.kot = [[this.cols.length, this.h]]; const a = this.h, m = this.cols.length; this.m = m; this.h = h; for (let i = 0; i < n; i++) { this.cols.push(Math.round(a + (h - a) * (i + .5) / n)); this.ceil.push(this.c); } this.kot.push([m + n, h]); return this; }
     roof(c) { this.c = c; return this; }
     // tek yönlü platform, ada, çatlak blok
     p(dx, up, w) { this.one.push({ x: this.m + dx, y: H - this.h - up, w }); return this; }
@@ -46,6 +48,7 @@
     arena(type, plats) { this.g(2, 13).g(24, 4); if (plats) plats(this); this.boss = { type, x: this.X(18), y: this.Y(0) }; const m = this.m; this.g(2, 13); this.m = m; this.h = 4; return this; }
   }
 
+  G.zorluk = i => Math.min(1, i / 9); // 0 ilk bölüm, 1 onuncu ve sonrası. Bölüm eklenince eskilerin zorluğu değişmesin diye sabit
   G.LANDS = ['Nar Vadisi', 'Kırağı Diyarı', 'Kor Dağı'];
   // sd: zeminin inişli çıkışlı biçimini belirleyen sayı. Değişirse bölüm yeniden denenmeli.
   G.STAGES = [
@@ -272,12 +275,30 @@
         .g(8, 7).e('orumcek', 5, 4.6).p(2, 3, 3).sun(3, 3).f(2, 1, 'simit', 3)
         .g(9, 4).e('pit', 2).e('pit', 4).o(4, 3, 'can').o(8, 1, 'kalp').kapi(6, 'b').z(1, 'gizli', 'baklava+cay', 2)) },
     { name: 'Közkanat Yuvası', theme: 2, sd: 8, make: b => b.b(6).arena('kozkanat', a => a.p(4, 3, 3).p(17, 3, 3)) },
+    // ───────── EVE DÖNÜŞ ─────────
+    { name: 'Kazan Kayağı', theme: 2, sd: 9, zor: .45, make: b => { b.h = 13; return b.b(6)
+      // Kor Dağı'nın dik yamacı
+      .yo(10).tip(3, 'kayak').f(7, 1, 'nar', 3).yo(18, 8).f(3, 1, 'bugday', 12).yo(9).e('pit', 6).tip(1, 'vurkay').yo(8, 10).f(1, 1, 'mantar', 5)
+      .gap(3, 9).arc(-1, 2, 5).yo(16, 5).f(3, 1, 'nar', 10).z(13, 'kaya', 'karpuz nar+nar').yo(8).br(5, 0, 1, 2, 'bal').tip(0, 'kirkay').yo(9, 9).f(2, 1, 'bugday', 6)
+      .gap(4, 8).arc(0, 2, 4, 'nar').yo(12, 8).cp(2).e('korbocek', 9).f(4, 1, 'mantar', 3).yo(14, 4).f(2, 1, 'bugday', 10).yo(8).sp(2).f(3, 5, 'simit', 6).sun(5, 7).z(6, 'kutuk', 'but simit+simit').yo(8, 7).gy(7, .2)
+      .yo(9, 7).e('uc', 5, 3).f(3, 1, 'nar', 5).gap(3, 6).arc(-1, 2, 5)
+      // dağın içinden
+      .b(4).roof(2).yo(12, 6).cp(2).ic(8).f(5, 1, 'mantar', 6).yo(12, 3).f(1, 1, 'nar', 10).yo(8).e('dik', 5).ic(2).yo(9, 7).f(1, 1, 'bugday', 6)
+      .gap(3, 6).arc(-1, 1, 5, 'mantar').yo(12, 3).z(8, 'kup', 'cay baklava+cay').f(2, 1, 'nar', 5).yo(10, 3).br(4, 0, 1, 3, 'bal').e('pit', 8).yo(8, 6).o(4, 2, 'kalp')
+      // karlı bayır
+      .roof(0).b(3).yo(9, 6).cp(2).f(4, 1, 'mantar', 4).yo(10, 12).f(2, 1, 'nar', 7).yo(5).o(2, 1, 'biber').yo(20, 4).f(2, 1, 'bugday', 16).e('pit', 9).e('pit', 13).yo(6).e('paytak', 4)
+      .yo(8, 8).gap(4, 7).arc(0, 2, 4, 'nar').yo(10, 7).e('kurbaga', 7).sp(2).f(4, 6, 'baklava', 5).sun(6, 8).yo(14, 3).f(3, 1, 'mantar', 9).yo(8).z(4, 'agac', 'karpuz nar+nar').yo(10, 9).f(2, 1, 'simit', 6)
+      .gap(3, 9).arc(-1, 2, 5).yo(4).gap(3, 8).arc(-1, 2, 5).yo(14, 4).f(3, 1, 'nar', 9).e('uc', 10, 4)
+      // Nar Vadisi göründü
+      .b(1).yo(10, 4).cp(2).e('boga', 9).f(4, 1, 'bugday', 4).yo(9, 8).o(5, 1, 'tuy').yo(12, 4).f(2, 1, 'mantar', 8).gap(4, 4).arc(0, 2, 4).yo(9).br(5, 0, 2, 2, 'nar').z(2, 'kovan', 'bal+bal nar').yo(9, 9).f(2, 1, 'nar', 6)
+      .gap(5, 7).arc(0, 2, 5, 'simit').yo(14, 3).f(4, 1, 'bugday', 9).e('dik', 11).yo(8).sp(3).f(4, 6, 'but', 4).sun(6, 8).e('pit', 7).yo(9, 8).f(1, 1, 'mantar', 7).gap(3, 7).arc(-1, 2, 5).yo(18, 4).f(2, 1, 'nar', 14).e('pit', 15).yo(22).f(3, 1, 'simit', 6).end(14); } },
+    { name: 'Büyük Şölen', theme: 0, sd: 10, make: b => { b.g(8, 4).b(2).g(28).g(8); b.m = 8; b.sinir = [8, 36]; b.boss = { type: 'dede', x: 22 * T, y: b.Y(0) }; return b; } },
   ];
   // bölüm olmayan sahneler: ana sayfa ve üstünde yürünen harita
-  const YOL = [4, 5, 4, 4, 6, 7, 6, 5, 7, 8];
+  const YOL = [4, 5, 4, 4, 6, 7, 6, 5, 7, 8, 6, 4];
   G.SAHNE = {
     title: { name: '', theme: 0, sd: 0, make: b => b.b(1).g(9, 5).g(20, 4).g(9, 5) },
-    harita: { name: '', theme: 0, sd: 11, make: b => { b.b(0).g(4, 4); b.duraklar = []; YOL.forEach((h, i) => { if (i === 3) b.b(2); if (i === 4) b.b(3); if (i === 7) b.b(6); b.g(9, h); const x = b.X(4); b.duraklar.push(x); b.cps.push({ x: x + 70, y: b.Y(0) }); if (i % 3 === 1) b.z(7, ['agac', 'cali', 'kutuk'][i % 9 / 3 | 0], 'nar'); }); b.g(6, 8); return b; } },
+    harita: { name: '', theme: 0, sd: 11, make: b => { b.b(0).g(4, 4); b.duraklar = []; YOL.forEach((h, i) => { if (i === 3) b.b(2); if (i === 4) b.b(3); if (i === 7) b.b(6); if (i === 10) b.b(0); b.g(9, h); const x = b.X(4); b.duraklar.push(x); b.cps.push({ x: x + 70, y: b.Y(0) }); if (i % 3 === 1) b.z(7, ['agac', 'cali', 'kutuk'][i % 9 / 3 | 0], 'nar'); }); b.g(6, 4); return b; } },
   };
 
   // Zemin karo değil, 8 birimlik hücrelerden oluşan bir yükseklik eğrisidir (her hücrenin sol ve sağ yüksekliği ayrı: uçurumlar keskin kalır).
@@ -288,6 +309,11 @@
     b.SL = SL; b.SR = SR;
     b.gy = x => { if (x < 0) x = 0; let k = x / 8 | 0; if (k >= N) k = N - 1; const f = x / 8 - k; return SL[k] + (SR[k] - SL[k]) * Math.min(1, f); };
     if (b.boss) return;
+    if (b.kot) { // kayak: düğümler arası yumuşak yamaç; boşlukların üstünde de tanımlıdır, nesneler ona oturur
+      const K = b.kot, yo = x => { x /= T; let i = 0; while (i < K.length - 2 && K[i + 1][0] <= x) i++; const [x0, h0] = K[i], [x1, h1] = K[i + 1], t = Math.max(0, Math.min(1, (x - x0) / (x1 - x0))); return (H - h0 - (h1 - h0) * t * t * (3 - 2 * t)) * T; };
+      for (let k = 0; k < N; k++) if (c[k >> 3]) { SL[k] = yo(k * 8); SR[k] = yo(k * 8 + 7.99); }
+      for (const o of [...b.foods, ...b.ents, ...b.cps, ...b.springs, ...b.geysers, ...b.zulas, b.goal]) o.y += yo(o.x); return;
+    }
     // üstünde sabit nesne olan sütunlar düz kalır
     const flat = new Uint8Array(W), mark = (x, r) => { for (let i = Math.floor(x / T) - r; i <= Math.floor(x / T) + r; i++) if (i >= 0 && i < W) flat[i] = 1; };
     for (const o of [...b.springs, ...b.cps, ...b.geysers, ...b.kapilar.filter(k => !k.up)]) mark(o.x, 1); if (b.goal) { mark(b.goal.x, 3); }
@@ -309,7 +335,8 @@
   // Her bölümün kendi sofrası: küçük lokmalar, tabaklar, ziyafetler, dev yemekler. Bölüm verisindeki yemekler buradan çeşitlenir
   const SOFRA = ['bugday nar mantar elma uzum cilek kiraz|simit karpuz yumurta peynir ananas|baklava lokum pasta donut lahmacun|devkarpuz devdonut devpasta', 'bugday nar domates patlican havuc mantar|simit yumurta patates kruvasan karpuz|kebap doner lahmacun pide kofte|devdoner devburger devkarpuz', 'nar mantar elma misir cilek kiraz|kurabiye dondurma krep karpuz sosisli|burger pizza donut pasta kunefe|devburger devpizza devpasta', 'nar mantar elma|simit yumurta krep|but baklava pide|devbut devpizza devdonut',
     'bugday nar portakal elma havuc muz|corba pilav balik simit yumurta|manti dolma kofte lahmacun baklava|devbaklava devbut devdonut', 'nar mantar portakal uzum cay lokum|balik corba kruvasan kurabiye krep|sushi ramen manti pasta donut|devpasta devpizza devbaklava', 'nar portakal cay|balik corba krep|manti kunefe baklava|devbaklava devbut devpasta',
-    'bugday nar domates misir patlican muz|patates taco sosisli karpuz ananas|kebap doner burger pizza kunefe|devdoner devbut devpizza', 'nar misir kiraz uzum domates ayran|taco sosisli dondurma pilav balik|ramen kebap baklava sushi pide|devbut devburger devbaklava', 'nar misir domates|taco karpuz krep|kebap doner but|devdoner devbut devburger'].map(q => q.split('|').map(k => k.split(' ')));
+    'bugday nar domates misir patlican muz|patates taco sosisli karpuz ananas|kebap doner burger pizza kunefe|devdoner devbut devpizza', 'nar misir kiraz uzum domates ayran|taco sosisli dondurma pilav balik|ramen kebap baklava sushi pide|devbut devburger devbaklava', 'nar misir domates|taco karpuz krep|kebap doner but|devdoner devbut devburger',
+    'nar elma uzum cilek portakal misir havuc|simit karpuz dondurma kurabiye taco|kebap pizza baklava burger donut|devpizza', 'nar elma domates|simit pilav corba|but doner baklava|devbut'].map(q => q.split('|').map(k => k.split(' ')));
   const KATI = { bugday: 0, nar: 0, mantar: 0, balik: 0, simit: 1, cay: 1, yumurta: 1, karpuz: 1, baklava: 2, but: 2 }, EKZULA = { kup: ['K+K', 'M+K', 'M+K+M'], kovan: ['K+K+K', 'bal', 'M+B'], yuva: ['yumurta+yumurta', 'M+M', 'B+K+K'], totem: ['K+K', 'M+M', 'B+K', 'K+M+M+K'] }, YERI = [['kup', 'kovan', 'yuva'], ['kup', 'totem', 'yuva'], ['totem', 'kovan', 'kup'], ['yuva', 'kup', 'totem'], ['kup', 'totem', 'kovan'], ['kup', 'yuva', 'totem'], ['totem', 'kup', 'yuva']];
   function sofrayiKur(b, i) {
     const S = SOFRA[i] || SOFRA[0], c = b.cols, yemek = b.yemek = (k, n) => S[k][Math.floor(rnd(n * 3.7 + k * 11 + (+i || 0) * 5) * 997) % S[k].length]; if (b.sahne) return;
@@ -320,6 +347,7 @@
       const son = z.yem[z.yem.length - 1], tek = son.length === 1 && son[0] === 'but', kat = q => q in KATI ? (KATI[q] ? yemek(KATI[q], ++n * 7 + j) : yemek(0, ++n * 7 + j)) : q; if (tek) z.yem.pop();
       z.yem = z.yem.map(y => y.map(kat)); z.yem.push([yemek(1, j * 5 + 1), yemek(0, j * 5 + 2), yemek(j & 1, j * 5 + 3)]); if ((z.tip === 'kafa' || z.tip === 'kaya') && !giz.has(j)) z.yem.push([D()]); else if (tek) z.yem.push(['but']);
     });
+    if (b.kot) { for (const z of b.zulas) z.yem = [z.yem.flat().filter(k => !k.startsWith('dev'))]; b.foods.push(...b.oduller); return; } // kayarken bir kez vurulur, hepsi birden çıkar
     if (b.boss) return;
     // boş düzlüklere vurulacak yeni şeyler. Listenin sonuna eklenir: eski yarım kayıtların sırası bozulmaz
     const T_ = x => x / T - .5, dolu = [...b.springs, ...b.cps, ...b.geysers, ...b.kapilar, ...b.zulas, ...b.ents.filter(e => e.type === 'tuk')].map(o => T_(o.x)); if (b.goal) for (const d of [-2, 0, 2, 4]) dolu.push(T_(b.goal.x) + d); for (const o of b.cracks) dolu.push(o.x);
@@ -335,7 +363,7 @@
   // elle konan hayvanların arasını doldurur ve bazılarının başına tencere geçirir. Ateş, kapı ve bölüm başı sakin kalır
   const SURU = [['pit', 'kurbaga', 'pit', 'uc'], ['pit', 'dik', 'uc', 'pit'], ['kurbaga', 'pit', 'tuk', 'pit'], ['paytak', 'dik', 'uc', 'paytak'], ['orumcek', 'pit', 'dik'], ['paytak', 'orumcek', 'dik'], ['korbocek', 'pit', 'dik', 'uc']], KASK = { pit: 1, boga: 1, kurbaga: 1, tuk: 1, paytak: 1 };
   function kalabalik(b, i, T_) {
-    const c = b.cols, z = i / (G.STAGES.length - 1), ara = 6.5 - z * 1.6, sakin = [...b.cps, ...b.kapilar].map(o => [T_(o.x), 3.5]).concat([...b.springs, ...b.geysers].map(o => [T_(o.x), 2]), b.cracks.map(o => [o.x, 2]), b.goal ? [[T_(b.goal.x), 8]] : []), var_ = b.ents.filter(e => e.type !== 'balik').map(e => T_(e.x)); let n = 0;
+    const c = b.cols, z = G.zorluk(i), ara = 6.5 - z * 1.6, sakin = [...b.cps, ...b.kapilar].map(o => [T_(o.x), 3.5]).concat([...b.springs, ...b.geysers].map(o => [T_(o.x), 2]), b.cracks.map(o => [o.x, 2]), b.goal ? [[T_(b.goal.x), 8]] : []), var_ = b.ents.filter(e => e.type !== 'balik').map(e => T_(e.x)); let n = 0;
     for (let x = 17; x < c.length - 4; x++) {
       if (!c[x] || [-1, 1].some(d => c[x + d] !== c[x]) || var_.some(q => Math.abs(q - x) < ara) || sakin.some(([q, r]) => Math.abs(q - x) < r) || b.odalar.some(o => o.x0 && Math.abs(x - o.x0) < 7)) continue;
       const S = SURU[b.tur((x + .5) * T)]; let t = S[n % S.length]; const bos = b.ceil[x] ? 16 - c[x] - b.ceil[x] : 12, ust = b.one.some(o => x >= o.x - 1 && x <= o.x + o.w && o.y < 16 - c[x]) || b.boxes.some(o => x >= o.x - 1 && x <= o.x + o.w);
@@ -345,7 +373,7 @@
     b.ents.forEach((e, k) => { if (KASK[e.type] && T_(e.x) > (i ? 20 : 110) && rnd(k * 5.1 + i * 3.3) < .16 + z * .3) e.kas = 1; });
   }
   G.buildStage = function (i) {
-    const s = G.STAGES[i] || G.SAHNE[i], b = new Builder(s.theme); b.sahne = !G.STAGES[i]; s.make(b); if (b.odalar.length) { b.c = 0; b._push(2, 30); } b.ana = b.ana || b.cols.length; b.odalar.unshift({ x0: 0, x1: b.ana });
+    const s = G.STAGES[i] || G.SAHNE[i], b = new Builder(s.theme); b.sahne = !G.STAGES[i]; s.make(b); if (b.odalar.length) { b.c = 0; b._push(2, 30); } b.ana = b.ana || b.cols.length; b.odalar.unshift(b.sinir ? { x0: b.sinir[0], x1: b.sinir[1] } : { x0: 0, x1: b.ana });
     b.tur = x => { x /= T; let k = b.bolgeler[0][1]; for (const z of b.bolgeler) if (z[0] <= x) k = z[1]; return k; }; b.oda_ = x => b.odalar.find(o => x < (o.x1 + 1) * T) || b.odalar[0];
     sofrayiKur(b, i); const W = b.cols.length, grid = new Uint8Array(W * H);
     for (let x = 0; x < W; x++) {
@@ -355,6 +383,6 @@
     for (const o of b.one) for (let x = o.x; x < o.x + o.w; x++) if (x < W) grid[o.y * W + x] = 2;
     for (const o of b.cracks) grid[o.y * W + o.x] = 3;
     surface(b, s.sd, W);
-    return Object.assign(b, { idx: i, name: s.name, W, grid });
+    return Object.assign(b, { idx: i, name: s.name, W, grid, kayak: !!b.kot, zor: s.zor });
   };
 })(globalThis.GB = globalThis.GB || {});
