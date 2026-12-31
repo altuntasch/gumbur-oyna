@@ -90,6 +90,7 @@
     gol: (t, o) => { hiss(t, 1.5, .5, 900, .5, 'bandpass', 1300); if (o.biz) [0, 4, 7, 12, 7, 12].forEach((k, i) => tone(t + i * .1, N(67 + k), .24, .2, 'square')); else [5, 3, 0].forEach((k, i) => tone(t + i * .18, N(55 + k), .3, .24, 'triangle')); }, devre: t => { FX.dudukk(t); FX.roar(t + .5); }, mackazan: t => { FX.dudukk(t); hiss(t + .3, 2.8, .5, 900, .5, 'bandpass', 1500); FX.win(t + .5); },
     para: (t, o) => { const b = (o.n || 1) >= 20 ? 5 : (o.n || 1) >= 5 ? 3 : 1; for (let i = 0; i < b; i++) { tone(t + i * .06, 1319 + i * 90, .07, .13, 'triangle'); tone(t + .055 + i * .06, 1760 + i * 120, .26, .11, 'triangle'); } }, daktilo: t => { for (let i = 0; i < 3; i++) hiss(t + i * .09, .025, .3, 2600 + i * 300, 1.4); }, blip: t => tone(t, 700, .07, .14, 'sine', 420),
   });
+  if (G.uzaySes) Object.assign(FX, G.uzaySes(tone, hiss, N));
   function tick() {
     if (!ac || ac.state !== 'running') return; const w = performance.now(); if (ac.currentTime !== son[0] || !son[1]) son = [ac.currentTime, w]; else if (w - son[1] > 1500 && !document.hidden) donuk = true; // iOS bazen "çalışıyor" der ama saat durur
     mz.bekle(ac.currentTime + .05); if (on.m) mz.adim(ac.currentTime + .22, 8); else mz.bekle(ac.currentTime + .22);

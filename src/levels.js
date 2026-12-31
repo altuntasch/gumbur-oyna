@@ -53,10 +53,17 @@
     gkapi(dx, up, yem, ad = 'bulut', tip = 'kaya') { this.gizK.push({ x: this.X(dx), y: this.Y(up), up, yem, ad, tip }); return this; }
     // oda: ana yolun sağına eklenen ayrı yer, yalnız kapıdan girilir. En az 26 karo geniş olmalı (kamera içinde kalır)
     oda(k, f) { if (!this.ana) this.ana = this.cols.length; this.c = 0; this._push(2, 30); const x0 = this.cols.length; this.b(k); this.h = 4; f(this); this.odalar.push({ x0, x1: this.cols.length, k }); this.c = 0; return this; }
+    // uzay: tavanda gezen (tavan yüksekliği o anki roof), ışık sütunu (yon 1 tavana, 0 yere düşürür), hava akımı, gök taşı, saklı UFO parçası
+    tv(type, dx) { this.ents.push({ type, x: this.X(dx), y: this.c * T + 76, tav: 1 }); return this; }
+    isik(dx, yon) { (this.isiklar = this.isiklar || []).push({ x: this.X(dx), yon, y0: this.c * T, y1: this.Y(0) }); return this; }
+    ak(dx, w, up0, up1, vx, vy) { (this.akimlar = this.akimlar || []).push({ x0: (this.m + dx) * T, x1: (this.m + dx + w) * T, y0: this.Y(up1), y1: this.Y(up0), vx, vy }); return this; }
+    gt(dx, up, r = 40, s = 0, f = 1, vx = 0) { const x = this.X(dx), y = this.Y(up + .5); (this.goktaslar = this.goktaslar || []).push({ x, x0: x, y, by: y, r, s, f, vx, tip: this.goktaslar.length % 3 }); return this; }
+    parca(dx, up) { this.kartlar.push({ x: this.X(dx), y: this.Y(up), up, tip: 'konteyner', yem: [['tup', 'tup2'], ['halkas', 'pamuk']], odul: 'parca' }); return this; }
     end(dx, tur) { this.goal = { x: this.X(dx), y: this.Y(0), tur }; return this; }
     arena(type, plats) { this.g(2, 13).g(24, 4); if (plats) plats(this); this.boss = { type, x: this.X(18), y: this.Y(0) }; const m = this.m; this.g(2, 13); this.m = m; this.h = 4; return this; }
   }
 
+  G.Builder = Builder;
   G.zorluk = i => Math.min(1, i / 9); // 0 ilk bölüm, 1 onuncu ve sonrası. Bölüm eklenince eskilerin zorluğu değişmesin diye sabit
   G.LANDS = ['Nar Vadisi', 'Kırağı Diyarı', 'Kor Dağı'];
   // sd: zeminin inişli çıkışlı biçimini belirleyen sayı. Değişirse bölüm yeniden denenmeli.
@@ -379,8 +386,9 @@
   G.SIPARIS = { 0: ['peynir', 8], 1: ['karpuz', 8], 2: ['dondurma', 8], 4: ['balik', 9], 5: ['cay', 7], 7: ['taco', 8], 8: ['ayran', 9] };
   // mağara resimleri: bölüm → Gonca'nın açıklaması ({0} kahraman, {1} bekleyen). Yedisi kayalardan, dördü canavarlardan ve şölenden, biri kayaktan. Taşpolis'inkiler (kartpostallar) taspolis.js içinde
   G.KART = { 0: '{0} bir günde bütün bu narları yemiş. Çekirdekleri ayrıca saymış.', 1: 'Boynuzlu koşuyor, {0} kaçıyor. Kendisi tersini anlatıyor.', 2: 'Derin Orman. {0} kaybolmuş, kaybolduğu yeri doğru çizmiş.', 3: 'Gurgur bu kadar büyük değildi. {0} çizerken hâlâ korkuyormuş.', 4: 'Paytak kayıyor, {0} da kayıyor. İkisi de isteyerek değil.', 5: '{0} buzu yalamış. Resmi, dili çözülene kadar çizmiş.', 6: 'Buzdiş kartopu atıyor. Hiçbirini tutamadı, ama öyle çizmemiş.', 7: '{0} beşe kadar saymış, gerisini nokta yapmış.', 8: 'Kor Nehri. Etler kendi kendine pişiyor, {0} sevinçten uçuyor.', 9: 'Közkanat kazanı kaçırıyor. Kazan boştu, {0} yine de ağladı.', 10: 'Kazanla dağdan indik. Ben frene basıyordum, fren yoktu.', 11: 'Büyük Şölen. Herkes duvara elini bastı, dede ayağını bastı.' };
-  G.ZH = { cop: 108, posta: 124, otomat: 176, simit: 152, koli: 132, bavul: 150, sebil: 178, foto: 124, cuval: 126, kasa: 110, kasa2: 110, kum: 132, palmiye: 250, kulube: 218, masa: 114, dolap: 204, camasir: 122, atm: 200 }; // şehir zulalarının boyu
+  G.ZH = { cop: 108, posta: 124, otomat: 176, simit: 152, koli: 132, bavul: 150, sebil: 178, foto: 124, cuval: 126, kasa: 110, kasa2: 110, kum: 132, palmiye: 250, kulube: 218, masa: 114, dolap: 204, camasir: 122, atm: 200, kapsul: 106, uydu: 126, mantaru: 114, kristalz: 114, tencerez: 100, kavanozz: 110, yumurtau: 94, robotz: 138, otomatu: 176, konteyner: 84 }; // şehir zulalarının boyu
   const VOID = 1e5, rnd = s => { const x = Math.sin(s * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+  const TEPELI = { 12: 1, 21: 1, 22: 1, 24: 1, 25: 1, 27: 1, 30: 1 }; // şehrin ve gemilerin zemini düz, ötekiler dalgalı
   function surface(b, idx, W) {
     const N = W * 8, SL = new Float32Array(N), SR = new Float32Array(N), c = b.cols;
     for (let k = 0; k < N; k++) SL[k] = SR[k] = c[k >> 3] ? (H - c[k >> 3]) * T : VOID;
@@ -404,12 +412,12 @@
       const x0 = up ? (i - n) * 8 : i * 8, L = n * 8, low = (H - Math.min(c[i], c[i - 1])) * T, f = t => { t = up ? t : 1 - t; return low - h * T * (t * t * (3 - 2 * t) * .6 + t * .4); };
       for (let k = 0; k < L; k++) { SL[x0 + k] = f(k / L); SR[x0 + k] = f((k + 1) / L); } for (let k = 0; k < n; k++) used[up ? i - 1 - k : i + k] = 1; }
     // düzlükler tepecik ya da çukura döner
-    let i = 0; while (i < W) { const bz = b.tur((i + .5) * T); if (!c[i] || flat[i] || used[i] || (bz > 6 && bz !== 12 && bz !== 21)) { i++; continue; } // kaldırım düz, kumsal dalgalı
+    let i = 0; while (i < W) { const bz = b.tur((i + .5) * T); if (!c[i] || flat[i] || used[i] || (bz > 6 && !TEPELI[bz])) { i++; continue; } // kaldırım düz, kumsal dalgalı
       let j = i; while (j < W && c[j] === c[i] && !flat[j] && !used[j]) j++; let a = i; while (j - a >= 3) { const n = Math.min(j - a, 4 + Math.floor(rnd(a * 3.1 + idx) * 4)), A = Math.min(46, n * 8.5) * (rnd(a * 7.7 + idx) < .7 ? 1 : -.55) * (.6 + rnd(a + .5) * .5), L = n * 8, f = t => A * Math.sin(Math.PI * t) ** 2; for (let k = 0; k < L; k++) { SL[a * 8 + k] -= f(k / L); SR[a * 8 + k] -= f((k + 1) / L); } a += n; } i = j; }
     for (const f of b.foods) { const y = b.gy(f.x); if (y < VOID) f.y = Math.min(f.y, y - 34); }
     for (const z of b.zulas) { const y = b.gy(z.x); if (y < VOID && z.up <= 0) z.y = y; }
     for (const k of b.kapilar) { const y = b.gy(k.x); if (y < VOID && !k.up) k.y = y; }
-    for (const e of b.ents) { const y = b.gy(e.x); if (y < VOID && !UCAR[e.type] && e.type !== 'kamera') e.y = Math.min(e.y, y); }
+    for (const e of b.ents) { const y = b.gy(e.x); if (y < VOID && !UCAR[e.type] && e.type !== 'kamera' && !e.tav) e.y = Math.min(e.y, y); }
   }
   // Her bölümün kendi sofrası: küçük lokmalar, tabaklar, ziyafetler, dev yemekler. Bölüm verisindeki yemekler buradan çeşitlenir
   const SOFRA = ['bugday nar mantar elma uzum cilek kiraz|simit karpuz yumurta peynir ananas|baklava lokum pasta donut lahmacun|devkarpuz devdonut devpasta', 'bugday nar domates patlican havuc mantar|simit yumurta patates kruvasan karpuz|kebap doner lahmacun pide kofte|devdoner devburger devkarpuz', 'nar mantar elma misir cilek kiraz|kurabiye dondurma krep karpuz sosisli|burger pizza donut pasta kunefe|devburger devpizza devpasta', 'nar mantar elma|simit yumurta krep|but baklava pide|devbut devpizza devdonut',
@@ -417,8 +425,10 @@
     'bugday nar domates misir patlican muz|patates taco sosisli karpuz ananas|kebap doner burger pizza kunefe|devdoner devbut devpizza', 'nar misir kiraz uzum domates ayran|taco sosisli dondurma pilav balik|ramen kebap baklava sushi pide|devbut devburger devbaklava', 'nar misir domates|taco karpuz krep|kebap doner but|devdoner devbut devburger',
     'nar elma uzum cilek portakal misir havuc|simit karpuz dondurma kurabiye taco|kebap pizza baklava burger donut|devpizza', 'nar elma domates|simit pilav corba|but doner baklava|devbut'].map(q => q.split('|').map(k => k.split(' ')));
   const KATI = { bugday: 0, nar: 0, mantar: 0, balik: 0, simit: 1, cay: 1, yumurta: 1, karpuz: 1, baklava: 2, but: 2 }, EKZULA = { kup: ['K+K', 'M+K', 'M+K+M'], kovan: ['K+K+K', 'bal', 'M+B'], yuva: ['yumurta+yumurta', 'M+M', 'B+K+K'], totem: ['K+K', 'M+M', 'B+K', 'K+M+M+K'],
-    cop: ['K+K', 'M', 'K+M+K'], posta: ['zarf', 'K+K', 'zarf+zarf'], otomat: ['K+K', 'M+M', 'B+K'], simit: ['simit+simit', 'cay', 'simit+simit'], koli: ['K+M', 'M+K+K'], bavul: ['K+K', 'M+M'], sebil: ['K', 'K+K+K'], foto: ['M+M', 'M+K+M'], cuval: ['K+K+K', 'M+M'], kasa: ['K+K+K', 'B'], kasa2: ['K+K', 'M+M+M'], kum: ['K+K+K', 'M', 'B'], palmiye: ['K+K', 'M+M', 'K+B+K'], kulube: ['K+K', 'M+M', 'B+K'], masa: ['K+K', 'M+K'], dolap: ['M+M', 'K+B'] }, YERI = [['kup', 'kovan', 'yuva'], ['kup', 'totem', 'yuva'], ['totem', 'kovan', 'kup'], ['yuva', 'kup', 'totem'], ['kup', 'totem', 'kovan'], ['kup', 'yuva', 'totem'], ['totem', 'kup', 'yuva'],
-    ['cop', 'posta', 'kulube', 'otomat'], ['cop', 'bavul', 'otomat'], ['koli', 'otomat', 'cop'], ['cop', 'otomat', 'kulube'], ['koli', 'sebil', 'foto', 'masa'], ['kum', 'palmiye', 'dolap'], ['cop', 'posta', 'otomat'], ['cop'], ['kasa', 'kasa2', 'simit', 'cop'], ['cuval', 'koli', 'cop'], ['koli'], ['koli'], ['koli'], ['bavul', 'simit', 'posta'], ['koli', 'dolap', 'bavul']];
+    cop: ['K+K', 'M', 'K+M+K'], posta: ['zarf', 'K+K', 'zarf+zarf'], otomat: ['K+K', 'M+M', 'B+K'], simit: ['simit+simit', 'cay', 'simit+simit'], koli: ['K+M', 'M+K+K'], bavul: ['K+K', 'M+M'], sebil: ['K', 'K+K+K'], foto: ['M+M', 'M+K+M'], cuval: ['K+K+K', 'M+M'], kasa: ['K+K+K', 'B'], kasa2: ['K+K', 'M+M+M'], kum: ['K+K+K', 'M', 'B'], palmiye: ['K+K', 'M+M', 'K+B+K'], kulube: ['K+K', 'M+M', 'B+K'], masa: ['K+K', 'M+K'], dolap: ['M+M', 'K+B'],
+    kapsul: ['K+K', 'M', 'K+M+K'], uydu: ['K+K', 'M+M', 'K+B'], mantaru: ['K+K+K', 'M+M'], kristalz: ['K+K', 'M+K', 'B'], tencerez: ['M', 'M+M', 'K+B'], kavanozz: ['K+K', 'M+M'], yumurtau: ['K', 'K+K+M'], robotz: ['K+K', 'M', 'M+B'], otomatu: ['K+K', 'M+M', 'B+K'] }, YERI = [['kup', 'kovan', 'yuva'], ['kup', 'totem', 'yuva'], ['totem', 'kovan', 'kup'], ['yuva', 'kup', 'totem'], ['kup', 'totem', 'kovan'], ['kup', 'yuva', 'totem'], ['totem', 'kup', 'yuva'],
+    ['cop', 'posta', 'kulube', 'otomat'], ['cop', 'bavul', 'otomat'], ['koli', 'otomat', 'cop'], ['cop', 'otomat', 'kulube'], ['koli', 'sebil', 'foto', 'masa'], ['kum', 'palmiye', 'dolap'], ['cop', 'posta', 'otomat'], ['cop'], ['kasa', 'kasa2', 'simit', 'cop'], ['cuval', 'koli', 'cop'], ['koli'], ['koli'], ['koli'], ['bavul', 'simit', 'posta'], ['koli', 'dolap', 'bavul'],
+    ['kup', 'mantaru', 'kapsul'], ['kapsul', 'robotz', 'otomatu'], ['kapsul', 'uydu', 'kristalz'], ['mantaru', 'yumurtau', 'kapsul'], ['otomatu', 'robotz', 'tencerez'], ['kapsul', 'mantaru', 'uydu'], ['kapsul'], ['kavanozz', 'robotz'], ['kristalz', 'yumurtau', 'mantaru'], ['tencerez', 'kavanozz', 'otomatu'], ['kapsul'], ['mantaru']];
   function sofrayiKur(b, i) {
     const Q = G.bolum(i) || {}, S = Q.sof ? Q.sof.split('|').map(k => k.split(' ')) : SOFRA[i] || SOFRA[0], c = b.cols, yemek = b.yemek = (k, n) => S[k][Math.floor(rnd(n * 3.7 + k * 11 + (+i || 0) * 5) * 997) % S[k].length]; if (b.sahne) return;
     let g = 0, on = ''; for (const f of b.foods) { if (f.kind !== on) { g++; on = f.kind; } if (!f.hidden && f.kind in KATI) f.kind = yemek(KATI[f.kind], g); }
@@ -436,22 +446,25 @@
       if (x - sonx < 7 || !c[x] || [-2, -1, 1, 2].some(d => c[x + d] !== c[x]) || dolu.some(q => Math.abs(q - x) < 3) || (b.ceil[x] && 16 - c[x] - b.ceil[x] < 5)) continue;
       if (b.one.some(o => x > o.x - 2 && x < o.x + o.w + 1 && 16 - c[x] - o.y < 4 && 16 - c[x] - o.y > 0) || b.boxes.some(o => x > o.x - 2 && x < o.x + o.w + 1 && 16 - c[x] - o.y - o.th < 3) || b.odalar.some(o => o.x0 && Math.abs(x - o.x0) < 3)) continue;
       const Y = YERI[b.tur((x + .5) * T)], tip = Y[j % Y.length], z = { x: (x + .5) * T, y: (H - c[x]) * T, up: 0, tip, yem: EKZULA[tip].map((q, a) => q.split('+').map((k, e) => k in { K: 1, M: 1, B: 1 } ? yemek('KMB'.indexOf(k), x * 3 + a * 5 + e) : k)) };
-      if (j % 6 === 1) z.odul = 'torba'; if (j % 9 === 5) { const L = Q.sezon ? ['bumer', 'yay', 'sems', 'pazi', 'biber', 'tuy'] : ['biber', 'pazi', 'tuy']; z.odul = L[((j / 9 | 0) + i) % L.length]; } b.zulas.push(z); sonx = x; j++;
+      if (j % 6 === 1) z.odul = 'torba'; if (j % 9 === 5) { const L = b.uzay ? ['isin', 'kopukt', 'tokmak', 'yorunge', 'cekim', 'gazoz'] : Q.sezon ? ['bumer', 'yay', 'sems', 'pazi', 'biber', 'tuy'] : ['biber', 'pazi', 'tuy']; z.odul = L[((j / 9 | 0) + i) % L.length]; } b.zulas.push(z); sonx = x; j++;
       const tepe = z.y - ({ kup: 98, totem: 136, yuva: 76, kovan: 104 }[tip] || G.ZH[tip]) - 34; for (const f of b.foods) if (Math.abs(f.x - z.x) < T * 1.1 && f.y > tepe && f.y < z.y + T) f.y = tepe; // üstüne denk gelen yemek tepesine çıkar
     }
-    for (const z of b.kartlar) { b.zulas.push(z); if (i == 0 || i == 12) b.tips.push({ x: z.x, id: z.odul }); const tepe = z.y - (G.ZH[z.tip] || 84) - 34; for (const f of b.foods) if (Math.abs(f.x - z.x) < T * 1.1 && f.y > tepe && f.y < z.y) f.y = tepe; } // en sona: eski yarım kayıtların sırası bozulmaz
+    if (b.ucus) b.zulas.length = 0; // uçarken kutuya vurulmaz
+    for (const z of b.kartlar) { b.zulas.push(z); if (i == 0 || i == 12 || i == 28) b.tips.push({ x: z.x, id: z.odul }); const tepe = z.y - (G.ZH[z.tip] || 84) - 34; for (const f of b.foods) if (Math.abs(f.x - z.x) < T * 1.1 && f.y > tepe && f.y < z.y) f.y = tepe; } // en sona: eski yarım kayıtların sırası bozulmaz
     for (const k of b.gizK) { b.kapilar.push({ x: k.x, y: k.y, up: k.up, ad: '?', giz: k.ad, z: b.zulas.length }); b.zulas.push({ x: k.x, y: k.y, up: k.up, tip: k.tip, yem: [k.yem.split('+')] }); for (const f of b.foods) if (Math.abs(f.x - k.x) < T * .9 && f.y > k.y - 118 && f.y < k.y) f.y = k.y - 118; }
     b.foods.push(...b.oduller); kalabalik(b, +i, T_);
   }
   // elle konan hayvanların arasını doldurur ve bazılarının başına tencere geçirir. Ateş, kapı ve bölüm başı sakin kalır
   const SURU = [['pit', 'kurbaga', 'pit', 'uc'], ['pit', 'dik', 'uc', 'pit'], ['kurbaga', 'pit', 'tuk', 'pit'], ['paytak', 'dik', 'uc', 'paytak'], ['orumcek', 'pit', 'dik'], ['paytak', 'orumcek', 'dik'], ['korbocek', 'pit', 'dik', 'uc'],
-    ['guvercin', 'kaykay', 'guvercin', 'para'], ['fare', 'gazete', 'fare', 'bavul'], ['araba', 'kapi', 'parfum', 'araba'], ['misir', 'fatura', 'gozluk', 'para'], ['zimba', 'sandalye', 'yazici', 'zimba'], ['yengec', 'marti', 'yengec', 'sezlong'], ['kaykay', 'gazete', 'bulut', 'saat'], ['fare'], ['kedi', 'marti', 'karpuz', 'kedi'], ['para', 'atm', 'para', 'kamera'], ['fare'], ['zimba'], ['zimba'], ['marti', 'bavul', 'marti'], ['corap', 'bulut', 'corap', 'marti']], UCAR = { uc: 1, guvercin: 1, gazete: 1, fatura: 1, marti: 1, bulut: 1 }, KASK = { pit: 1, boga: 1, kurbaga: 1, tuk: 1, paytak: 1, fare: 1, kedi: 1, kaykay: 1, para: 1, zimba: 1, sandalye: 1, yengec: 1, atm: 1, yazici: 1 };
+    ['guvercin', 'kaykay', 'guvercin', 'para'], ['fare', 'gazete', 'fare', 'bavul'], ['araba', 'kapi', 'parfum', 'araba'], ['misir', 'fatura', 'gozluk', 'para'], ['zimba', 'sandalye', 'yazici', 'zimba'], ['yengec', 'marti', 'yengec', 'sezlong'], ['kaykay', 'gazete', 'bulut', 'saat'], ['fare'], ['kedi', 'marti', 'karpuz', 'kedi'], ['para', 'atm', 'para', 'kamera'], ['fare'], ['zimba'], ['zimba'], ['marti', 'bavul', 'marti'], ['corap', 'bulut', 'corap', 'marti'],
+    ['civik', 'vizviz', 'civik'], ['parlak', 'kabuklu', 'kopukcu', 'parlak'], ['kurt', 'civik', 'vizviz', 'kurt'], ['camurlu', 'kurtk', 'camurlu', 'vizviz'], ['parlak', 'civik', 'camurlu', 'parlak'], ['vizviz2', 'kopukcu', 'civik', 'vizviz2'], ['civik'], ['parlak'], ['kabuklu2', 'kopukcu', 'kabuklu2', 'civik'], ['parlak', 'kabuklu', 'camurlu2', 'parlak'], ['vizviz'], ['camurlu']], UCAR = { uc: 1, vizviz: 1, vizviz2: 1, guvercin: 1, gazete: 1, fatura: 1, marti: 1, bulut: 1 }, KASK = { pit: 1, boga: 1, kurbaga: 1, tuk: 1, paytak: 1, fare: 1, kedi: 1, kaykay: 1, para: 1, zimba: 1, sandalye: 1, yengec: 1, atm: 1, yazici: 1 };
   function kalabalik(b, i, T_) {
     const c = b.cols, z = G.zorluk(i), ara = 6.5 - z * 1.6, sakin = [...b.cps, ...b.kapilar].map(o => [T_(o.x), 3.5]).concat([...b.springs, ...b.geysers].map(o => [T_(o.x), 2]), b.cracks.map(o => [o.x, 2]), b.goal ? [[T_(b.goal.x), 8]] : []), var_ = b.ents.filter(e => e.type !== 'balik').map(e => T_(e.x)); let n = 0;
     for (let x = 17; x < c.length - 4; x++) {
       if (!c[x] || [-1, 1].some(d => c[x + d] !== c[x]) || var_.some(q => Math.abs(q - x) < ara) || sakin.some(([q, r]) => Math.abs(q - x) < r) || b.odalar.some(o => o.x0 && Math.abs(x - o.x0) < 7)) continue;
       const S = SURU[b.tur((x + .5) * T)]; let t = S[n % S.length]; const bos = b.ceil[x] ? 16 - c[x] - b.ceil[x] : 12, ust = b.one.some(o => x >= o.x - 1 && x <= o.x + o.w && o.y < 16 - c[x]) || b.boxes.some(o => x >= o.x - 1 && x <= o.x + o.w);
-      if (t === 'orumcek' && (!b.ceil[x] || bos < 6 || ust)) t = 'dik'; if (t === 'kamera' && (!b.ceil[x] || bos < 6 || ust)) t = 'para'; if (UCAR[t] && (ust || bos < 5)) t = S[0] === 'orumcek' ? 'dik' : S.find(q => !UCAR[q]); if (b.dekor.some(o => x >= o.x0 - 1 && x <= o.x0 + o.w) && !UCAR[t]) continue; if (i === 0 && t === 'kurbaga') t = 'pit';
+      if (t === 'orumcek' && (!b.ceil[x] || bos < 6 || ust)) t = 'dik'; if (t === 'kamera' && (!b.ceil[x] || bos < 6 || ust)) t = 'para'; const tav = t.startsWith('kabuklu'); if (tav && (!b.ceil[x] || b.ceil[x - 1] !== b.ceil[x] || b.ceil[x + 1] !== b.ceil[x] || bos < 5 || ust || (b.isiklar || []).some(q => Math.abs(q.x / T - x) < 5))) continue; if (UCAR[t] && (ust || bos < 5)) t = S[0] === 'orumcek' ? 'dik' : S.find(q => !UCAR[q]); if (b.dekor.some(o => x >= o.x0 - 1 && x <= o.x0 + o.w) && !UCAR[t]) continue; if (i === 0 && t === 'kurbaga') t = 'pit';
+      if (tav) { b.ents.push({ type: t, x: (x + .5) * T, y: b.ceil[x] * T + 76, tav: 1 }); var_.push(x); n++; continue; }
       b.ents.push({ type: t, x: (x + .5) * T, y: (H - c[x] - (t === 'bulut' ? 5 : UCAR[t] ? 3 : t === 'orumcek' || t === 'kamera' ? bos - 1.8 : 0)) * T }); var_.push(x); n++;
     }
     b.ents.forEach((e, k) => { if (KASK[e.type] && T_(e.x) > (i ? 20 : 110) && rnd(k * 5.1 + i * 3.3) < .16 + z * .3) e.kas = 1; });
@@ -459,7 +472,7 @@
   G.buildStage = function (i) {
     const s = G.bolum(i) || G.SAHNE[i], b = new Builder(s.theme); b.sahne = !G.bolum(i); s.make(b); if (b.odalar.length) { b.c = 0; b._push(2, 30); } b.ana = b.ana || b.cols.length; b.odalar.unshift(b.sinir ? { x0: b.sinir[0], x1: b.sinir[1] } : { x0: 0, x1: b.ana });
     b.tur = x => { x /= T; let k = b.bolgeler[0][1]; for (const z of b.bolgeler) if (z[0] <= x) k = z[1]; return k; }; b.oda_ = x => b.odalar.find(o => x < (o.x1 + 1) * T) || b.odalar[0];
-    sofrayiKur(b, i); const W = b.cols.length, grid = new Uint8Array(W * H);
+    b.uzay = b.bolgeler.some(z => z[1] > 21); sofrayiKur(b, i); const W = b.cols.length, grid = new Uint8Array(W * H);
     for (let x = 0; x < W; x++) {
       for (let y = 0; y < b.ceil[x]; y++) grid[y * W + x] = 1;
     }
