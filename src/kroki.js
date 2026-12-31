@@ -45,7 +45,7 @@
   // bütün bölüm: ana yol ortada, mağaralar altında, gök adaları üstünde; bağlı ağızlar aynı harfi taşır
   M.yerles = sim => {
     const O = sim.L.odalar, en = O[0].x1, Y = O.map(() => 0), X = O.map(() => 0), ust = O.some((o, i) => i && !sim.L.ceil[o.x0 + o.x1 >> 1]); let alt = false;
-    O.forEach((o, i) => { if (!i) { Y[0] = Y0(ust); return; } const A = sim.kapilar.filter(k => sim.L.oda_(k.x) === o).map(k => sim.kapilar[k.es].x / T), w = o.x1 - o.x0, orta = A.reduce((a, b) => a + b, 0) / (A.length || 1); X[i] = Math.round(Math.max(0, Math.min(en - w, orta - w / 2))); if (sim.L.ceil[o.x0 + o.x1 >> 1]) { Y[i] = Y0(ust) + H + 1; alt = true; } });
+    O.forEach((o, i) => { if (!i) { Y[0] = Y0(ust); return; } const A = sim.kapilar.filter(k => k.es >= 0 && sim.L.oda_(k.x) === o).map(k => sim.kapilar[k.es].x / T), w = o.x1 - o.x0, orta = A.reduce((a, b) => a + b, 0) / (A.length || 1); X[i] = Math.round(Math.max(0, Math.min(en - w, orta - w / 2))); if (sim.L.ceil[o.x0 + o.x1 >> 1]) { Y[i] = Y0(ust) + H + 1; alt = true; } });
     return { X, Y, w: en, h: Y0(ust) + H + (alt ? H + 1 : 0) };
   }; const Y0 = ust => ust ? H - 1 : 0;
   M.butun = (v, sim, u) => {
