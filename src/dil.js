@@ -11,7 +11,7 @@
     "Vaay, ışıklar!": "Wow, lights!", "Lokma uyudu": "Lokma is asleep", "Gonca'nın tavası": "Gonca's pan", "Atar, döner, yine eline gelir": "She throws it, it spins back to her",
     "El izi": "Handprint", "Resimli Mağarada duvara elini bastı": "Left a handprint in the Painted Cave", "Resimli Mağara": "Painted Cave", "Duvarda bir el izi daha": "One more handprint on the wall",
     "Duvarda asılı resim: {0}/{1}": "Paintings on the wall: {0}/{1}", "Vadiye düşen çorap da bu ipten gelmiş": "So the sock that fell on the valley came from this rope", "Bulduğun resimler duvarında": "The paintings you found are on its walls", "Taşpolis'te saklı bir kapı": "A hidden door in Stonepolis",
-    "Tutan: {0}": "Held by: {0}", "{0} ile {1} aynı ekranda. {2} kazanın başında bekler.": "{0} and {1} on the same screen. {2} waits by the pot.", "{0} nerede? Birlikte bitirelim": "Where is {0}? Let's finish together",
+    "{0} ile {1} aynı ekranda. {2} kazanın başında bekler.": "{0} and {1} on the same screen. {2} waits by the pot.", "{0} nerede? Birlikte bitirelim": "Where is {0}? Let's finish together",
     "Son kayıt!": "Last save!", "Yolun sonu. Geride kalan: {0}": "End of the road. Left behind: {0}", "Yolun sonu. Geride hiçbir şey kalmadı!": "End of the road. Nothing left behind!", "Kazan doldu!": "The pot is full!",
     "Ana sayfadaki Duvar'da görebilirsin": "See it on the Wall, from the title page", "Resim artık Duvar'da asılı. Bir de resimli bir mağara varmış": "The painting now hangs on the Wall. They say there is a painted cave too", "Bu resmi {0} bölümünde bulursun": "You will find this painting in {0}",
     // iki kişilik oyun ve oyun kolu
