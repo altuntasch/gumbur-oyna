@@ -57,13 +57,15 @@
       this.safe = { x: s.x, y: s.y }; if (L.uzay && this.uzKur) this.uzKur(dev); // dördüncü sezonun kuralları uzay.js içinde
       if (L.boss) this.mkBoss(L.boss);
       if (L.kiler) { this.kiler = { sn: 60, ses: 0, x: L.kiler, hafif: 0, son: '' }; this.foods.forEach((f, i) => { f.raf = i; f.nes = 0; f.kind = this.kilerYem(i, 0); }); this.zulas.forEach((z, i) => this.kupDol(z, 0)); }
+      if (G.IKI && !L.sahne && this.ikiKur) this.ikiKur(); // iki kişilik oyun: iki.js
     }
     // ── şakalar ── main.js açar (sim.saka = []), testlerin bölüm arayan botlarında kapalıdır. Can götürmezler
     kabuk() { const p = this.p, k = this.saka; if (k.filter(q => q.t === 'kabuk').length > 3) k.splice(k.findIndex(q => q.t === 'kabuk'), 1); k.push({ t: 'kabuk', x: p.x - p.face * 26, y: p.y - 50, hw: 12, h: 12, vx: -p.face * 150, vy: -240, yas: 0, yer: 0 }); }
     arilar(z) { if (!this.saka.some(q => q.t === 'ari')) { this.saka.push({ t: 'ari', x: z.x, y: z.y - 80, vx: 0, vy: 0, yas: 0, n: 0 }); this.emit('arilar', z.x, z.y - 130); } }
     sakaAdim(dt) {
-      const p = this.p, L = this.L;
+      let p = this.p; const L = this.L;
       for (const q of this.saka) {
+        if (this.p2) p = this.yakin(q.x, q.y);
         q.yas += dt;
         if (q.t === 'kabuk') {
           if (!q.yer) { q.vy += 1500 * dt; this.moveX(q, q.vx * dt); if (this.moveY(q, q.vy * dt) === 1) q.yer = 1; if (q.y > LIQ) q.son = 1; continue; }
@@ -168,7 +170,9 @@
     }
 
     // ── ana adım ──
-    step(dt, inp) {
+    oyuncular() { return this.p2 ? [this.p1, this.p2] : [this.p]; }
+    step(dt, inp, in2) {
+      if (this.p2) return this.stepIki(dt, inp, in2);
       const p = this.p;
       if (inp.jp) p.buf = K.buffer;
       if (inp.hp) p.hbuf = .16;
@@ -298,10 +302,10 @@
     box(e, x0, y0, x1, y1) { return e.x + e.hw > x0 && e.x - e.hw < x1 && e.y > y0 && e.y - e.h < y1; }
     hitbox() {
       const p = this.p, f = p.face, uz = p.pazi > 0 || p.tokmak > 0 ? 160 : 100, x0 = f > 0 ? p.x - 14 : p.x - uz, x1 = f > 0 ? p.x + uz : p.x + 14, y0 = p.ters ? p.y - p.h - 6 : p.y - (p.pazi > 0 ? 170 : this.L.kayak ? 190 : 124), y1 = p.ters ? p.y + 46 : p.y + 6;
-      let hit = 0;
+      let hit = 0; const W = p.no ? 'sw2' : 'sw'; // her oyuncunun vuruşu ayrı sayılır
       for (const e of this.ents) {
-        if (e.sw === this.swing || e.st === 'gone' || e.st === 'otur' || e.st === 'fly' || e.st === 'balon' || !this.box(e, x0, y0, x1, y1)) continue;
-        e.sw = this.swing; hit = 1;
+        if (e[W] === this.swing || e.st === 'gone' || e.st === 'otur' || e.st === 'fly' || e.st === 'balon' || !this.box(e, x0, y0, x1, y1)) continue;
+        e[W] = this.swing; hit = 1;
         if (e.kas && !p.pazi && e.st === 'act') { this.kask(e, f); this.freeze = .05; continue; }
         if (e.st === 'stun' || (p.pazi > 0 && e.tur !== 'asirgan')) { this.launch(e, f * 860, -330); this.freeze = .06; this.addCombo(e); this.emit('bat', e.x, e.y - e.h / 2, { dir: f }); }
         else { this.stunEnt(e, f * 210, -340); this.freeze = .05; }
@@ -313,10 +317,10 @@
       }
       for (let x = Math.floor(x0 / T); x <= Math.floor(x1 / T); x++) for (let y = Math.floor(y0 / T); y <= Math.floor((y1 - 10) / T); y++) if (this.tile(x, y) === 3) { if (p.kim) { if (p.sert !== this.swing) { p.sert = this.swing; hit = 1; this.emit('sert', (x + .5) * T, (y + .5) * T, { dir: f }); } } else { this.crack(x, y, f); hit = 1; this.freeze = .035; } }
       for (const o of this.foods) if (o.hidden && Math.abs(o.x - (x0 + x1) / 2) < 84 && o.y > y0 - 60 && o.y < y1 + 20) { o.hidden = false; o.pop = 1; o.vy = -300; o.vx = 0; o.t = 0; hit = 1; this.emit('secret', o.x, o.y); this.puan(200); }
-      for (const z of this.zulas) if (z.sw !== this.swing && z.x + z.hw + 24 > x0 && z.x - z.hw - 24 < x1 && z.y > y0 && z.y - z.h < y1 + 8) { z.sw = this.swing; if (this.zula(z, f)) { hit = 1; this.freeze = .045; } }
-      for (const o of [...this.springs, ...this.cps]) if (o.sw !== this.swing && Math.abs(o.x - (x0 + x1) / 2) < 84 && Math.abs(o.y - p.y) < 90) { o.sw = this.swing; hit = 1; this.freeze = .035; if ('t' in o) { o.t = .05; this.emit('davul', o.x, o.y - 40); } else { this.emit('tas', o.x, o.y - 80); if (o.on && !o.yem) { o.yem = 1; this.foods.push({ x: o.x, y: o.y - 150, kind: 'bal', r: 46, got: 0, t: 0, pop: 1, yu: 1, vy: -420, vx: -f * 90 }); } } }
+      for (const z of this.zulas) if (z[W] !== this.swing && z.x + z.hw + 24 > x0 && z.x - z.hw - 24 < x1 && z.y > y0 && z.y - z.h < y1 + 8) { z[W] = this.swing; if (this.zula(z, f)) { hit = 1; this.freeze = .045; } }
+      for (const o of [...this.springs, ...this.cps]) if (o[W] !== this.swing && Math.abs(o.x - (x0 + x1) / 2) < 84 && Math.abs(o.y - p.y) < 90) { o[W] = this.swing; hit = 1; this.freeze = .035; if ('t' in o) { o.t = .05; this.emit('davul', o.x, o.y - 40); } else { this.emit('tas', o.x, o.y - 80); if (o.on && !o.yem) { o.yem = 1; this.foods.push({ x: o.x, y: o.y - 150, kind: 'bal', r: 46, got: 0, t: 0, pop: 1, yu: 1, vy: -420, vx: -f * 90 }); } } }
       const b = this.boss;
-      if (b && !b.dead && !b.gizli && b.sw !== this.swing && this.box(b, x0, y0, x1, y1)) { b.sw = this.swing; hit = 1; this.hitBoss(p.pazi > 0 ? 2 : 1); }
+      if (b && !b.dead && !b.gizli && b[W] !== this.swing && this.box(b, x0, y0, x1, y1)) { b[W] = this.swing; hit = 1; this.hitBoss(p.pazi > 0 ? 2 : 1); }
       if (hit && p.clank !== this.swing) p.clank = this.swing;
       else if (p.clank !== this.swing) { const cx = Math.floor((p.x + f * 62) / T), cy = Math.floor((p.y - 40) / T); if (this.tile(cx, cy) === 1) { p.clank = this.swing; p.vx = -f * 150; this.emit('clank', f > 0 ? cx * T : (cx + 1) * T, p.y - 46); } }
     }
@@ -350,9 +354,10 @@
     }
 
     stepEnts(dt) {
-      const p = this.p;
+      let p = this.p;
       for (const e of this.ents) {
         if (e.st === 'gone' || e.st === 'otur') continue;
+        if (this.p2) p = this.yakin(e.x, e.y); // iki kişide herkes en yakınındakiyle uğraşır
         const far = Math.abs(e.x - p.x);
         if (far > 1500 && e.st === 'act') continue;
         e.t += dt;
@@ -471,8 +476,8 @@
       else { if (this.walk(e, dt, e.d.v)) e.face *= -1; if (Math.abs(dx) < 260 && Math.abs(dy) < 120) { e.face = Math.sign(dx) || 1; e.act = 'warn'; e.t = 0; this.emit('fitil', e.x, e.y - 50); } }
     }
     patla(e) {
-      const x = e.x, y = e.y - 26, p = this.p; e.st = 'gone'; this.emit('patla', x, y); this.freeze = .05;
-      if (Math.abs(p.x - x) < 125 && Math.abs(p.y - 40 - y) < 125) this.hurt(x);
+      const x = e.x, y = e.y - 26; e.st = 'gone'; this.emit('patla', x, y); this.freeze = .05;
+      for (const p of this.oyuncular()) if (Math.abs(p.x - x) < 125 && Math.abs(p.y - 40 - y) < 125) { if (this.p2) this.sec(p); this.hurt(x); }
       for (const o of this.ents) if (o !== e && (o.st === 'act' || o.st === 'stun') && Math.hypot(o.x - x, o.y - 30 - y) < 175) { this.launch(o, (Math.sign(o.x - x) || 1) * 620, -520); this.addCombo(o); }
       for (const z of this.zulas) if (Math.abs(z.x - x) < 150 && Math.abs(z.y - 40 - y) < 140) this.zula(z, Math.sign(z.x - x) || 1);
       const cx = Math.floor(x / T), cy = Math.floor(y / T); for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) this.crack(cx + i, cy + j, Math.sign(i) || 1);
@@ -481,8 +486,9 @@
     ai_balik(e, dt) { const P = this.ara(2.3, 1.8), k = ((this.t + e.id * .6) % P) / 1.15; if (k < 1) { const q = 4 * k * (1 - k); if (e.y > LIQ + 40 && k < .2) this.emit('blip', e.x, LIQ); e.y = LIQ + 60 - q * (LIQ + 60 - e.by + 130); e.vy = k < .5 ? -1 : 1; e.x = e.bx; } else { e.y = LIQ + 300; } }
 
     stepShots(dt) {
-      const p = this.p;
+      let p = this.p;
       for (const s of this.shots) {
+        if (this.p2) p = this.yakin(s.x, s.y + 40);
         s.life -= dt; s.age = (s.age || 0) + dt; if (s.don) { s.vx -= s.don * 2300 * dt; if (s.age > .35 && Math.hypot(s.x - p.x, s.y - p.y + 40) < 46) s.life = 0; } s.vy += (s.g || 0) * dt; s.x += s.vx * dt; s.y += s.vy * dt;
         const tx = Math.floor(s.x / T), ty = Math.floor(s.y / T);
         if (s.kind === 'dalga') { if (this.solid(tx, Math.floor((s.y - 10) / T))) s.life = 0; }
@@ -497,8 +503,9 @@
       this.shots = this.shots.filter(s => s.life > 0 && s.y < H * T + 100);
     }
     stepHaz(dt) {
-      const p = this.p;
+      let p = this.p;
       for (const i of this.ice) {
+        if (this.p2) p = this.yakin(i.x, i.y + 78);
         i.t += dt;
         if (i.st === 0 && Math.abs(p.x + p.vx * .35 - i.x) < 70 && p.y > i.y && !p.dead) { i.st = 1; i.t = 0; this.emit('creak', i.x, i.y + 30); }
         else if (i.st === 1 && i.t > .5) { i.st = 2; i.vy = 0; }
@@ -510,16 +517,17 @@
         } else if (i.st === 3 && i.t > 3) { i.st = 0; i.y = i.by; i.vy = 0; i.t = 0; }
       }
       for (const g of this.gey) {
+        if (this.p2) p = this.yakin(g.x, g.y);
         const k = ((this.t / 3.2 + g.ph) % 1) * 3.2, was = g.on; g.warn = k > 1.4 && k < 2.1 ? (k - 1.4) / .7 : 0; g.on = k >= 2.1 ? Math.min(1, (k - 2.1) * 8) * Math.min(1, (3.2 - k) * 6) : 0;
         if (g.on && !was) this.emit('geyser', g.x, g.y);
         if (g.on > .4 && !p.dead && Math.abs(p.x - g.x) < p.hw + 18 && p.y > g.y - 215 && p.y <= g.y + 4) this.hurt(g.x);
       }
     }
     stepFoods(dt) {
-      const p = this.p;
+      let p = this.p;
       for (const f of this.foods) {
         if (f.got) { f.got += dt; continue; }
-        f.t += dt; if (f.hidden) continue;
+        f.t += dt; if (f.hidden) continue; if (this.p2) p = this.yakin(f.x, f.y + 40);
         if (f.pop) {
           f.vy += 1500 * this.yc(f.x) * dt; const b = { x: f.x, y: f.y + 20, hw: 14, h: 30 };
           if (f.yu && f.vx) { const L = this.L, k = Math.floor((f.x + Math.sign(f.vx) * 26) / T); if (!L.cols[k] || k >= L.W - 1) f.vx *= -1; }
@@ -575,7 +583,7 @@
       if (W) {
         if (S.n < W.length && S.t > 0) { const sol = (S.n + S.d) & 1, e = this.mkEnt({ type: W[S.n].replace('+', ''), x: (sol ? 7 : 37) * T, y, kas: W[S.n].endsWith('+') ? 1 : 0 }, this.ents.length); e.konuk = 1; e.t = 0; this.ents.push(e); if (!S.n) this.emit('dalgaK', S.m, y - 330, { n: S.d + 1 }); S.n++; S.t = -[2.3, 2, 1.7][S.d]; }
         else if (S.n === W.length && this.ents.every(e => e.st === 'otur')) { S.d++; S.n = 0; S.t = -2; if (!KONUK[S.d]) { b.gizli = 0; b.x = 41 * T; b.st = 'yur'; b.t = 0; this.emit('gumgum', S.m, y - 330); } }
-        if (S.tabak <= 0) { S.tabak = 6; this.emit('bosaldi', S.m, y - 200); p.hp = 0; this.die(); }
+        if (S.tabak <= 0) { S.tabak = 6; this.emit('bosaldi', S.m, y - 200); for (const q of this.oyuncular()) if (!q.dead) { if (this.p2) this.sec(q); q.hp = 0; this.die(); } }
       } else if (b.st === 'yur') { b.x -= 170 * dt; const k = Math.floor(b.t / .72); if (k !== b.k) { b.k = k; this.emit('slam', b.x - 60, y, { big: 1 }); } if (b.x <= 33 * T) { b.x = 33 * T; b.st = 'ac'; b.t = 0; S.t = -1.6; b.k = 0; this.emit('acim', b.x - 190, y - 330); } }
       else { // ac: aç. Gonca atar, Dede sabırsızca ayağını vurur
         b.ye = (b.ye || 0) - dt; const R = b.hp <= 4; if (S.t > 0) { S.t = R ? -1.25 : -1.6; S.n++; const x0 = S.m - 300, ft = .95, g = 900, hx = p.x + (p.x < x0 ? 0 : 30), D = this.L.yemek; this.shots.push({ kind: 'yemek', ad: D(S.n % 3, S.n * 3), x: x0, y: y - 130, vx: cl((hx - x0) / ft, -700, 900), vy: (p.y - 70 - (y - 130)) / ft - g * ft / 2, g, r: 22, bat: 1, life: 4 }); this.emit('atti', x0, y - 130); }

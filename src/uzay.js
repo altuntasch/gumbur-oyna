@@ -127,7 +127,7 @@
   // ───────── dövüşler ─────────
   const say = (b, bas, ara, N, f) => { const k = Math.floor((b.t - bas) / ara); if (b.t > bas && k >= (b.k || 0) && k < N) { b.k = k + 1; f(k); } return b.t > bas + N * ara; };
   // arkadaşın fırlattığı: oyuncunun önüne düşer, sopayla canavara yollanır
-  S.esAt = function (kind, dt, ara) { const b = this.boss, u = this.uz, p = this.p, e = u.es; b.ea = (b.ea == null ? 1.6 : b.ea) - dt; if (b.ea > 0 || p.dead || !e) return; b.ea = ara; const ft = .8, g = 1000, x = e.x, y = e.y - 90, hx = p.x + (Math.sign(b.x - p.x) || 1) * 34; e.vur = 0; this.shots.push({ kind, x, y, vx: cl((hx - x) / ft, -620, 620), vy: (p.y - 62 - y) / ft - g * ft / 2, g, r: 24, bat: 1, zar: 1, life: 2.4 }); this.emit('esat', x, y, { kind }); };
+  S.esAt = function (kind, dt, ara) { const b = this.boss, u = this.uz, p = this.p, e = u.es || this.p2 && this.esYeri(p); b.ea = (b.ea == null ? 1.6 : b.ea) - dt; if (b.ea > 0 || p.dead || !e) return; b.ea = ara; const ft = .8, g = 1000, x = e.x, y = e.y - 90, hx = p.x + (Math.sign(b.x - p.x) || 1) * 34; e.vur = 0; this.shots.push({ kind, x, y, vx: cl((hx - x) / ft, -620, 620), vy: (p.y - 62 - y) / ft - g * ft / 2, g, r: 24, bat: 1, zar: 1, life: 2.4 }); this.emit('esat', x, y, { kind }); };
 
   // ── Ay Solucanı ── dört kraterden girip çıkar, tozu nereden çıkacağını söyler; peynir tükürür, sonunda krateri dar gelir, sıkışır
   const KR = [6.5, 11.5, 17, 22].map(x => x * T);

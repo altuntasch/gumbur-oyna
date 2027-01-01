@@ -53,7 +53,7 @@
   // ───────── tuzak: önce yerde uyarı yanar, sonra vurur ─────────
   // { kind, x, y (taban), w (yarı genişlik), h, uy (uyarı süresi), sure }
   S.stepTuzak = function (dt) {
-    const p = this.p; for (const q of this.tuzak) { const o = q.t; q.t += dt; if (o < q.uy && q.t >= q.uy) this.emit(q.kind === 'el' ? 'slam' : 'cikti', q.x, q.y, { big: q.kind === 'el' }); if (q.t > q.uy && q.t < q.uy + q.sure && !p.dead && Math.abs(p.x - q.x) < q.w + p.hw - 6 && p.y > q.y - q.h * Math.min(1, (q.t - q.uy) * 9) && p.y - p.h < q.y) this.hurt(q.x); }
+    for (const q of this.tuzak) { const o = q.t; q.t += dt; if (o < q.uy && q.t >= q.uy) this.emit(q.kind === 'el' ? 'slam' : 'cikti', q.x, q.y, { big: q.kind === 'el' }); for (const p of this.oyuncular()) if (q.t > q.uy && q.t < q.uy + q.sure && !p.dead && Math.abs(p.x - q.x) < q.w + p.hw - 6 && p.y > q.y - q.h * Math.min(1, (q.t - q.uy) * 9) && p.y - p.h < q.y) { if (this.p2) this.sec(p); this.hurt(q.x); } }
     this.tuzak = this.tuzak.filter(q => q.t < q.uy + q.sure + .3);
   };
   S.tuz = function (kind, x, w, h, uy, sure) { const y = (H - 4) * T; this.tuzak.push({ kind, x: cl(x, 2 * T + w, 26 * T - w), y, w, h, uy, sure, t: 0 }); };
@@ -137,7 +137,7 @@
   };
   S.vur_ = function (vx, vy, kim) { const t = this.mac.top; t.vx = vx; t.vy = vy; t.son = kim; t.kil = .16; this.emit('topvur', t.x, t.y, { dir: Math.sign(vx) || 1 }); };
   S.stepMac = function (dt) {
-    const m = this.mac, b = this.boss, p = this.p, t = m.top, es = m.es, y = b.floor; b.t += dt; b.flash += dt;
+    const m = this.mac, b = this.boss, t = m.top, es = m.es, y = b.floor; let p = this.p; b.t += dt; b.flash += dt;
     if (b.dead) { b.dead += dt; if (b.dead > 3.4 && !this.done) this.win(); return; }
     if (this.done || p.dead) return;
     if (m.ara) { m.ara += dt; es.x += cl(8 * T - es.x, -220 * dt, 220 * dt); if (m.ara > 4.2) { m.ara = 0; m.sevinc = 0; this.macBasla(1); } return; }
@@ -150,6 +150,7 @@
     for (const s of [-1, 1]) { const kx = s < 0 ? SOL + DIREK : SAG - DIREK; if ((t.x - kx) * s > 0) { if (t.y > y - KALE + t.r * .4) { this.gol(s > 0); return; } // direğin üstünden inen top ağın üstünde seker
       if (t.y > y - KALE - t.r && t.vy > 0) { t.y = y - KALE - t.r; t.vy = -Math.abs(t.vy) * .6 - 120; t.vx = -s * 260; this.emit('direk', kx, y - KALE); } } if ((t.x - (s < 0 ? SOL + t.r : SAG - t.r)) * s > 0) { t.x = s < 0 ? SOL + t.r : SAG - t.r; t.vx = -t.vx * .7; } }
     // Zobu: sopayla sert, gövdeyle yumuşak vurur; havada kafa atar
+    if (this.p2) p = this.yakin(t.x, t.y + 40);
     const dx = t.x - p.x, dy = t.y - (p.y - 50), sopa = p.atk > K.hitA && p.atk < K.hitB + .04 && dx * p.face > -30 && Math.abs(dx) < 118 && Math.abs(dy) < 96;
     if (!t.kil) { if (sopa && m.swing !== this.swing) { m.swing = this.swing; const kafa = p.y < y - 60; this.vur_(p.face * (kafa ? 860 : 800) + p.vx * .25, kafa ? -160 : -430, 1); this.freeze = .04; }
       else if (Math.abs(dx) < t.r + p.hw && t.y + t.r > p.y - p.h - 26 && t.y - t.r < p.y) { const hava = !p.ground, ust = t.y < p.y - p.h + 24; if (p.slam > .1) this.vur_(p.face * 260, -900, 1); else if (hava && ust) this.vur_(p.face < 0 ? -200 : 660 + p.vx * .3, Math.min(-300, p.vy * .55 - 160), 1); else if (ust) this.vur_(t.vx * .4 + p.vx * .5 + p.face * 90, -560, 1); else this.vur_((Math.sign(dx) || 1) * Math.max(150, Math.abs(p.vx) * 1.12), Math.min(t.vy, -70), 1); if (t.kil) t.kil = .1; } }

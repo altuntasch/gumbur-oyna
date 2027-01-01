@@ -9,7 +9,7 @@
   const gon = (c, p, o) => {
     const t = A.time, a = p.atk, h = Math.abs(p.vx); let n; if (p.dead || p.ctl > 0 && p.inv > .5) n = 'ucb'; else if (o.win) n = 'sel' + say(4, t * 1.6); else if (a < .28 && p.ground) n = a < .07 ? 'ata' : 'atb'; else if (a < .28) n = 'atb'; else if (!p.ground) n = p.asili ? 'as_' : p.vy < -240 ? 'cik' : say(2, t * 3) ? 'uca' : 'ucb'; else n = h > 45 ? 'kos' + say(4, p.run / 118) : 'bek' + say(4, t * .7);
     c.save(); c.translate(p.x, p.y + 2); c.scale(p.face * (o.sx || 1), o.sy || 1); if (p.slam > .13) c.rotate(.3); M.gonca(c, n, undefined);
-    if (a >= .28 || p.isin > 0 || p.kopukt > 0 || p.tokmak > 0) { const k = M.eldeki(p); if (k) { c.save(); c.translate(26, -44); M.elde(c, p, a); } else if (!(G.sim.shots || []).some(s => s.kind === 'tava' && !s.es === !p.es)) { c.save(); c.translate(-16, -34); c.rotate(-.9); c.scale(.8, .8); kare(c, U, 'el-tava'); c.restore(); } }
+    if (a >= .28 || p.isin > 0 || p.kopukt > 0 || p.tokmak > 0) { const k = M.eldeki(p); if (k) { c.save(); c.translate(26, -44); M.elde(c, p, a); } else if (!(G.sim.shots || []).some(s => s.kind === 'tava' && !s.es === !p.es)) { c.save(); c.translate(h > 45 ? 14 : 12, h > 45 ? -32 : -30); c.rotate(p.ground ? .22 + (h > 45 ? Math.sin(p.run / 19) * .12 : 0) : -.25); c.scale(.72, .72); kare(c, U, 'el-tava'); c.restore(); } }
     c.restore();
   };
   // ───────── köpük kask ─────────
@@ -18,7 +18,7 @@
   const ters = (c, p) => { if (p.ters) { c.translate(0, 2 * p.y - p.h); c.scale(1, -1); } }; // tavanda baş aşağı
   const kaskli = (c, p, i) => { if (!hava(p.x) && !p.dead && !(G.sim && G.sim.L.sahne)) M.kask(c, p.x + p.face * 3, p.y - (p.kim ? 74 : 78), 1.05, i); };
   const hero0 = D.hero; D.hero = (c, p, o = {}) => {
-    if (!uz() || p.kim == null) return hero0(c, p, o); c.save(); ters(c, p);
+    if (p.kim == null || !uz() && !p.kim) return hero0(c, p, o); c.save(); ters(c, p);
     if (p.viz > 0) { c.save(); c.translate(p.x, p.y + 46); c.scale(p.face, 1); c.rotate(don(p.vx / 2600)); kare(c, U, 'vizviz-y' + say(4, A.time * 1.8)); c.restore(); }
     if (p.kim) gon(c, p, o); else hero0(c, p, o);
     if (p.kask > 0) kaskli(c, p, 0); if (p.bal > 0) M.kask(c, p.x, p.y - 40, 2.1, 1);
