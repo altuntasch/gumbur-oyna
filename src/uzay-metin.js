@@ -2,7 +2,7 @@
 (function (G) {
   const T = G.T, I = G.SEZON[2].ilk;
   // {0} kahraman, {1} eşi: main.js doldurur
-  G.uzayMetin = (o, k) => ({
+  G.uzayMetin = (o, k, c) => ({
     TIPS: {
       ikili: ['Bu gece ikisi birlikte. ' + k + ' peşinden gelir, sen koş', ''], degis: ['C ile öteki kahramana geç. ' + k + ' tava atar, ' + o + ' taş kırar', 'Yuvarlak ok ile öteki kahramana geç. ' + k + ' tava atar, ' + o + ' taş kırar'], isiklar: ['Gökte ışıklar var. Dalınca vur, düşsün', ''], vizbin: ["Sersem Vızvız'ın üstüne zıpla, sür", ''],
       kulac: ['Yer çekimi yok. Havada zıplamaya bas, kulaç at', ''], kask: ['Köpük kask ilk darbede patlar, kalbin gitmez. Birazdan yenisi şişer', ''], kopukcu: ['Baloncuk seni içine alır, zarar vermez. Zıpla, patlat', ''], kabuklu: ['Kabuklu tavanda gezer. Altında durma', ''], isin: ['Işın tabancası uzaktan vurur. X ile sık', 'Işın tabancası uzaktan vurur. Tokmak tuşuyla sık'],
@@ -42,7 +42,7 @@
     BELA: { camurlu: 'Çamurlu', camurlu2: 'İri Çamurlu', civik: 'Cıvık', civikk: 'Yarım Cıvık', kurt: 'Krater kurdu', kurtk: 'Çöl kurdu', kabuklu: 'Kabuklu', kabuklu2: 'Buzlu Kabuklu', parlak: 'Parlak', kopukcu: 'Köpükçü', vizviz: 'Vızvız', vizviz2: 'Mavi Vızvız', goktas: 'Gök taşı', aysol: 'Ay Solucanı', pehlivan: 'Mars Pehlivanı', avci: 'Koleksiyoncu', zikkim: 'Kral Zıkkım' },
     // 7: yemekten sonra yürüyüş. 8: ikisi birlikte kaçırılır. 9: kral sofrada
     SAHNE: {
-      7: ['Nar Vadisi, gece', 'Yavru uyudu', 'Ben de uyuyordum', 'Gel, yürüyelim', 'Yemek var mı?', 'Yıldızlar var', 'Yenir mi?', 'Şu yıldız kıpırdadı!', 'Benden kaçıyor!', 'Hadi peşine!'],
+      7: ['Nar Vadisi, gece', c + ' uyudu', 'Ben de uyuyordum', 'Gel, yürüyelim', 'Yemek var mı?', 'Yıldızlar var', 'Yenir mi?', 'Şu yıldız kıpırdadı!', 'Benden kaçıyor!', 'Hadi peşine!'],
       8: ['Mağaranın önü, biraz sonra', 'Ay yaklaşıyor!', 'O ay değil!', 'Ayağım yerden kesildi!', 'Elimi tut!', 'Butu da al!', 'Akşam yemeği hazır!', 'Yemek mi, nerede?', 'Baba?'],
       9: ['Nar Vadisi, şafak vakti', 'Evimiz!', 'Et nerede?', 'Uzaydan peynir getirdik!', 'Ben de geldim...', 'Çorbadan kaldı mı?', 'Otur, kaşığı al', 'Bir tabak daha!', 'Bu kral bizi batırır', 'Koca uzayda en iyi sofra bizimki'],
     },
@@ -93,7 +93,7 @@
   };
   G.uzaySahneCiz = (c, k, f) => {
     const M = G.Tema, D = M.A, A = G.Art, kare = M.kare, X = f.kam, L = k.sim.L, y = L.gy(X), t = A.time, bas = (z, ad, x, Y, s = 1, yon = 1) => { c.save(); c.translate(x, Y); c.scale(s * yon, s); kare(c, z, ad); c.restore(); };
-    if (f.n < 9) { bas(22, 'magara', X - 330, y + 4, 1.15); if (f.yv) M.yavru(c, X - 250, y, 0, 1); else { M.yavru(c, X - 326, y - 4, 0, 1, 1); if (Math.floor(t * .7) & 1) k.zzz(X - 300, y - 110); } bas(32, 'd-mangal', X + (f.n === 7 ? 210 : -160), y + 4); A.glow(c, X + (f.n === 7 ? 210 : -160), y - 70, 110, '#ff9a4a', .5); }
+    if (f.n < 9) { bas(22, 'magara', X - 330, y + 4, 1.15); if (f.yv) M.cocuk(c, { x: X - 236, y, st: 'bek', t, yon: 1, pet: 1 }); else { M.cocuk(c, { x: X - 306, y: y - 4, st: 'bek', uyu: 1, t, yon: 1, pet: 1 }); if (Math.floor(t * .7) & 1) k.zzz(X - 300, y - 110); } bas(32, 'd-mangal', X + (f.n === 7 ? 210 : -160), y + 4); A.glow(c, X + (f.n === 7 ? 210 : -160), y - 70, 110, '#ff9a4a', .5); }
     if (f.n === 7) { if (f.yld != null) { const q = f.yld, x = X - 260 + q * 190, Y = y - 420 - Math.sin(q * 1.4) * 60; A.glow(c, x, Y, 70, '#8cffd0', .8); bas(32, 'vizviz-y' + M.say(4, t * 2), x, Y + 20, .5); } return; }
     if (f.n === 8) {
       const F = f.uf; if (!F) return; if (f.isik > 0) { const h = c.createLinearGradient(0, F.y + 40, 0, y); h.addColorStop(0, 'rgba(170,255,225,.75)'); h.addColorStop(1, 'rgba(170,255,225,.22)'); c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = f.isik; c.fillStyle = h; c.beginPath(); c.moveTo(F.x - 48, F.y + 50); c.lineTo(F.x + 48, F.y + 50); c.lineTo(F.x + 250, y + 4); c.lineTo(F.x - 250, y + 4); c.fill(); c.restore(); }
@@ -101,7 +101,7 @@
     }
     bas(0, 'kazan', X + 330, y + 3); for (let i = 0; i < 12; i++) { const q = (t * 1.5 + i / 12) % 1; A.glow(c, X + 330 + Math.sin(i * 7) * 34, y - 4 - q * 34, 18 * (1 - q * .6), i % 3 ? '#ff6a1a' : '#ffc85a', 1 - q); }
     const F = f.uf; if (F) { c.save(); c.translate(F.x, F.y + 40); kare(c, 32, 'bizim'); c.restore(); } if (f.kr) { c.save(); D.boss(c, { type: 'zikkim', x: f.kr, y: y + (f.agla ? Math.abs(Math.sin(t * 9)) * -6 : Math.abs(Math.sin(t * 5)) * (f.kr > X + 471 ? -16 : 0)), floor: y, st: f.kase > .8 && f.kase < 1.6 ? 'tabak' : 'idle', t, open: 0, flash: 9, face: -1, h: 230, hw: 104, hp: 9, max: 24 }); c.restore(); }
-    if (f.pey != null) { const q = f.pey; bas(32, 'devpeynir', X - 60 + 270 * q, y - Math.sin(q * 3.14) * 150, .8); } M.yavru(c, X + 130, y, f.yv ? Math.floor(t * 3) & 1 : 0, -1, !f.yv); if (!f.yv && Math.floor(t * .7) & 1) k.zzz(X + 130, y - 90);
+    if (f.pey != null) { const q = f.pey; bas(32, 'devpeynir', X - 60 + 270 * q, y - Math.sin(q * 3.14) * 150, .8); } M.cocuk(c, { x: X + 130, y, st: 'hop', uyu: !f.yv, t, yon: -1, pet: 1 }); if (!f.yv && Math.floor(t * .7) & 1) k.zzz(X + 130, y - 90);
     if (f.kase != null && f.kase < .8) { const q = f.kase / .8; c.save(); c.translate(X + 30 + (f.kr - 90 - X - 30) * q, y - 90 - Math.sin(q * 3.14) * 130); kare(c, 0, 'corba'); c.restore(); }
   };
   // ───────── sesler ─────────

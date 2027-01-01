@@ -59,7 +59,10 @@
     ak(dx, w, up0, up1, vx, vy) { (this.akimlar = this.akimlar || []).push({ x0: (this.m + dx) * T, x1: (this.m + dx + w) * T, y0: this.Y(up1), y1: this.Y(up0), vx, vy }); return this; }
     gt(dx, up, r = 40, s = 0, f = 1, vx = 0) { const x = this.X(dx), y = this.Y(up + .5); (this.goktaslar = this.goktaslar || []).push({ x, x0: x, y, by: y, r, s, f, vx, tip: this.goktaslar.length % 3 }); return this; }
     parca(dx, up) { this.kartlar.push({ x: this.X(dx), y: this.Y(up), up, tip: 'konteyner', yem: [['tup', 'tup2'], ['halkas', 'pamuk']], odul: 'parca' }); return this; }
-    end(dx, tur) { this.goal = { x: this.X(dx), y: this.Y(0), tur }; return this; }
+    // bitiş: dx'te bayraklı geçit durur, geçince son kayıt olur; kazan on iki karo ilerideki sakin yolun sonundadır. Kayakta ve ipli bulutta geçit yoktur
+    end(dx, tur) { if (!this.kot && tur !== 'ip') { const x = this.X(dx), y = this.Y(0), son = this.cols.length - this.m; this.gecit = { x, y }; this.cps.push({ x, y, son: 1 }); this._push(13, this.h); this.sonyol = [this.m, this.m + 13]; dx -= son - 12; } this.goal = { x: this.X(dx), y: this.Y(0), tur }; return this; }
+    // mağara duvarındaki resmin yeri: oyuncu i. bölümün resmini bulduysa görünür
+    duvarda(dx, up, i) { (this.resimler = this.resimler || []).push({ x: this.X(dx), y: this.Y(up), i }); return this; }
     arena(type, plats) { this.g(2, 13).g(24, 4); if (plats) plats(this); this.boss = { type, x: this.X(18), y: this.Y(0) }; const m = this.m; this.g(2, 13); this.m = m; this.h = 4; return this; }
   }
 
@@ -151,7 +154,7 @@
       .g(9, 4).br(6, 0, 1, 4, 'bal').f(2, 1, 'mantar', 3).z(3, 'gizli', 'but')
       .gap(3).p(1, 1, 1).f(1, 1, 'nar')
       .g(11, 5).e('uc', 5, 3).e('dik', 8).o(3, 3, 'torba').tip(3, 'spike').f(2, 1, 'mantar', 2).z(1, 'kutuk', 'simit cay+mantar but').z(10, 'cali', 'nar mantar+mantar')
-      .g(8, 5).sp(2).box(4, 6, 4).f(4, 6, 'bal', 4).gkapi(7, 6, 'nar+nar').e('pit', 6).z(4, 'kaya', 'mantar baklava+baklava karpuz but')
+      .g(8, 5).sp(2).box(4, 6, 4).f(4, 6, 'bal', 4).gkapi(7, 6, 'nar+nar', 'resimli').e('pit', 6).z(4, 'kaya', 'mantar baklava+baklava karpuz but')
       .gap(6).cr(0, 0, 2).cr(3, 1, 2).arc(0, 2, 6, 'nar')
       // ay ışığında bataklık
       .b(2).g(13, 6).cp(2).e('kurbaga', 7).e('kurbaga', 10).o(2, 3, 'tuy').p(6, 3, 4).f(6, 3, 'mantar', 4).resim(8, 3).z(4, 'agac', 'karpuz yumurta+nar karpuz').z(12, 'gizli', 'simit+cay+simit')
@@ -350,7 +353,32 @@
   G.EKSTRA = {
     sonsuz: { name: 'Sonsuz Kayak', theme: 2, sd: 9, zor: .3, sof: 'nar elma uzum cilek portakal misir|simit karpuz dondurma kurabiye taco|kebap pizza baklava burger donut|devpizza', make: b => sonsuz(b, [[6, 'pit dik korbocek', 'kaya kutuk'], [4, 'pit dik pit', 'kup kafa', 1], [3, 'pit paytak kurbaga', 'agac kup'], [1, 'pit boga kurbaga', 'kovan kutuk']], [], 'kayak', 1) },
     araba: { name: 'Market Arabası', theme: 0, sd: 34, zor: .3, sof: 'bozuk elma muz domates misir|simit karpuz dondurma banknot|doner burger pizza cuzdan|devburger', make: b => sonsuz(b, [[7, 'kaykay para saat', 'cop otomat simit'], [8, 'fare bavul fare', 'cop otomat', 1], [10, 'para kaykay misir', 'cop kulube otomat'], [12, 'yengec karpuz yengec', 'kum palmiye dolap'], [13, 'saat para kaykay', 'posta otomat cop']], ['guvercin', 0, 'gozluk', 'marti', 'guvercin'], 'arabak', 7) },
-    // Gizli bölüm: 3. bölümdeki saklı kapıdan çıkılır. Taşpolis'te gökten düşecek eşyalar burada bekler; sonundaki ipi çekince düşmeye başlarlar
+    // Gizli bölüm: 3. bölümdeki saklı kapıdan girilir. Duvarlarında oyuncunun bulduğu mağara resimleri asılıdır; sonunda herkes duvara elini basar
+    resimli: { giz: 1, name: 'Resimli Mağara', theme: 0, sd: 27, zor: .4, sof: 'nar mantar elma uzum kiraz|simit karpuz yumurta peynir|baklava but kofte pide|devkarpuz devbut', make: b => b.b(4).roof(3)
+      .g(15, 4).tip(3, 'resimli').f(4, 1, 'nar', 4).duvarda(10, 3.6, 0)
+      .gap(3).arc(-1, 1, 5)
+      .g(13, 5).e('pit', 9).f(1, 1, 'mantar', 3).duvarda(6, 3.4, 1)
+      .g(5, 7).z(2, 'kafa', 'nar+nar simit+simit but').gap(4).mv(0, 0, 2, 2, 0, 3.6).arc(0, 2, 4)
+      .g(13, 4).e('dik', 9).f(3, 1, 'nar', 5).duvarda(5, 3.6, 2)
+      .g(8, 5).sp(1).p(3, 4, 4).f(3, 4, 'baklava', 4).o(7, 1, 'torba')
+      .gap(3).p(1, 2, 1).f(1, 2, 'nar')
+      .g(13, 4).cp(1).duvarda(7, 3.6, 3).e('kurbaga', 10).f(4, 1, 'mantar', 4)
+      .b(5).gap(5).cr(0, 0, 2).cr(3, 1, 2).arc(0, 2, 5)
+      .g(13, 5).duvarda(5, 3.4, 4).e('paytak', 9).z(11, 'kaya', 'nar+nar karpuz+simit but').f(2, 1, 'simit', 3)
+      .g(12, 4).duvarda(6, 3.6, 5).f(3, 1, 'nar', 5).ic(10, null)
+      .gap(4).mv(1, 0, 2, 0, 1.6, 3.2).f(1, 3, 'nar', 2)
+      .g(13, 5).duvarda(6, 3.4, 6).e('dik', 9).f(2, 1, 'mantar', 3)
+      .b(4).g(6, 7).sun(3, 3).gap(4).mv(0, 0, 2, 2, 0, 3.4).arc(0, 2, 4)
+      .g(13, 4).cp(1).duvarda(7, 3.6, 7).e('pit', 10).f(4, 1, 'nar', 4)
+      .gap(3).p(1, 1, 1).f(1, 1, 'nar')
+      .g(13, 5).duvarda(6, 3.4, 8).e('korbocek', 9).f(2, 1, 'simit', 3)
+      .g(8, 4).br(3, 0, 1, 4, 'bal').sun(6, 1.5)
+      .g(13, 5).duvarda(6, 3.4, 9).e('tuk', 10).f(2, 1, 'mantar', 4).z(1, 'totem', 'nar+nar simit but')
+      .gap(5).cr(0, 0, 2).cr(3, 0, 2).arc(0, 2, 5)
+      .g(13, 4).duvarda(6, 3.6, 10).f(3, 1, 'nar', 5).o(11, 1, 'kalp')
+      .g(13, 5).duvarda(6, 3.4, 11).e('dik', 10).f(2, 1, 'baklava', 3)
+      .g(5, 6).sun(2, 3).g(9, 4).end(5, 'elizi') },
+    // Gizli bölüm: Taşpolis'in ilk bölümündeki saklı koliden çıkılır. Vadiye düşen eşyalar buradan gelmiştir; sonundaki ipi çekince yenileri düşer
     bulut: { giz: 1, name: 'Bulutların Üstü', theme: 0, sd: 21, zor: .55, sof: 'nar uzum kiraz cilek portakal|simit peynir kurabiye lokum krep|pasta donut kunefe dondurma baklava|devpasta devdonut', make: b => b.b(21)
       .g(13).tip(3, 'bulut').f(5, 1, 'nar', 4).z(10, 'koli', 'nar+nar simit+simit but')
       .gap(3).arc(-1, 1, 5)
@@ -402,7 +430,7 @@
     }
     // üstünde sabit nesne olan sütunlar düz kalır
     const flat = new Uint8Array(W), mark = (x, r) => { for (let i = Math.floor(x / T) - r; i <= Math.floor(x / T) + r; i++) if (i >= 0 && i < W) flat[i] = 1; };
-    for (const o of [...b.springs, ...b.cps, ...b.geysers, ...b.kapilar.filter(k => !k.up)]) mark(o.x, 1); if (b.goal) { mark(b.goal.x, 3); } for (const o of b.dekor) for (let i = o.x0 - 1; i <= o.x0 + o.w; i++) mark((i + .5) * T, 0); for (const o of b.bantlar) for (let x = o.x0 - T / 2; x <= o.x1 + T; x += T) mark(x, 0);
+    for (const o of [...b.springs, ...b.cps, ...b.geysers, ...b.kapilar.filter(k => !k.up)]) mark(o.x, 1); if (b.goal) { mark(b.goal.x, 3); if (b.gecit) mark(b.gecit.x, 3); } for (const o of b.dekor) for (let i = o.x0 - 1; i <= o.x0 + o.w; i++) mark((i + .5) * T, 0); for (const o of b.bantlar) for (let x = o.x0 - T / 2; x <= o.x1 + T; x += T) mark(x, 0);
     for (const o of b.cracks) if (c[o.x] && H - c[o.x] - o.y <= 4) mark(o.x * T + 9, 1);
     mark(2.5 * T, 1);
     const used = new Uint8Array(W);
@@ -441,7 +469,7 @@
     if (b.kot) { for (const z of b.zulas) z.yem = [z.yem.flat().filter(k => !k.startsWith('dev'))]; b.foods.push(...b.oduller); return; } // kayarken bir kez vurulur, hepsi birden çıkar
     if (b.boss || b.kiler) return;
     // boş düzlüklere vurulacak yeni şeyler. Listenin sonuna eklenir: eski yarım kayıtların sırası bozulmaz
-    const T_ = x => x / T - .5, dolu = [...b.springs, ...b.cps, ...b.geysers, ...b.kapilar, ...b.zulas, ...b.ents.filter(e => e.type === 'tuk')].map(o => T_(o.x)); if (b.goal) for (const d of [-2, 0, 2, 4]) dolu.push(T_(b.goal.x) + d); for (const o of b.dekor) for (let q = 0; q < o.w; q++) dolu.push(o.x0 + q); for (const o of b.bantlar) for (let x = o.x0; x < o.x1; x += T) dolu.push(x / T); for (const o of b.cracks) dolu.push(o.x);
+    const T_ = x => x / T - .5, dolu = [...b.springs, ...b.cps, ...b.geysers, ...b.kapilar, ...b.zulas, ...b.ents.filter(e => e.type === 'tuk')].map(o => T_(o.x)); if (b.goal) for (const d of [-2, 0, 2, 4]) dolu.push(T_((b.gecit || b.goal).x) + d); if (b.sonyol) for (let x = b.sonyol[0]; x < b.sonyol[1]; x++) dolu.push(x); for (const o of b.dekor) for (let q = 0; q < o.w; q++) dolu.push(o.x0 + q); for (const o of b.bantlar) for (let x = o.x0; x < o.x1; x += T) dolu.push(x / T); for (const o of b.cracks) dolu.push(o.x);
     let j = 0, sonx = -9; for (let x = 6; x < c.length - 3; x++) {
       if (x - sonx < 7 || !c[x] || [-2, -1, 1, 2].some(d => c[x + d] !== c[x]) || dolu.some(q => Math.abs(q - x) < 3) || (b.ceil[x] && 16 - c[x] - b.ceil[x] < 5)) continue;
       if (b.one.some(o => x > o.x - 2 && x < o.x + o.w + 1 && 16 - c[x] - o.y < 4 && 16 - c[x] - o.y > 0) || b.boxes.some(o => x > o.x - 2 && x < o.x + o.w + 1 && 16 - c[x] - o.y - o.th < 3) || b.odalar.some(o => o.x0 && Math.abs(x - o.x0) < 3)) continue;
@@ -459,7 +487,7 @@
     ['guvercin', 'kaykay', 'guvercin', 'para'], ['fare', 'gazete', 'fare', 'bavul'], ['araba', 'kapi', 'parfum', 'araba'], ['misir', 'fatura', 'gozluk', 'para'], ['zimba', 'sandalye', 'yazici', 'zimba'], ['yengec', 'marti', 'yengec', 'sezlong'], ['kaykay', 'gazete', 'bulut', 'saat'], ['fare'], ['kedi', 'marti', 'karpuz', 'kedi'], ['para', 'atm', 'para', 'kamera'], ['fare'], ['zimba'], ['zimba'], ['marti', 'bavul', 'marti'], ['corap', 'bulut', 'corap', 'marti'],
     ['civik', 'vizviz', 'civik'], ['parlak', 'kabuklu', 'kopukcu', 'parlak'], ['kurt', 'civik', 'vizviz', 'kurt'], ['camurlu', 'kurtk', 'camurlu', 'vizviz'], ['parlak', 'civik', 'camurlu', 'parlak'], ['vizviz2', 'kopukcu', 'civik', 'vizviz2'], ['civik'], ['parlak'], ['kabuklu2', 'kopukcu', 'kabuklu2', 'civik'], ['parlak', 'kabuklu', 'camurlu2', 'parlak'], ['vizviz'], ['camurlu']], UCAR = { uc: 1, vizviz: 1, vizviz2: 1, guvercin: 1, gazete: 1, fatura: 1, marti: 1, bulut: 1 }, KASK = { pit: 1, boga: 1, kurbaga: 1, tuk: 1, paytak: 1, fare: 1, kedi: 1, kaykay: 1, para: 1, zimba: 1, sandalye: 1, yengec: 1, atm: 1, yazici: 1 };
   function kalabalik(b, i, T_) {
-    const c = b.cols, z = G.zorluk(i), ara = 6.5 - z * 1.6, sakin = [...b.cps, ...b.kapilar].map(o => [T_(o.x), 3.5]).concat([...b.springs, ...b.geysers].map(o => [T_(o.x), 2]), b.cracks.map(o => [o.x, 2]), b.goal ? [[T_(b.goal.x), 8]] : []), var_ = b.ents.filter(e => e.type !== 'balik').map(e => T_(e.x)); let n = 0;
+    const c = b.cols, z = G.zorluk(i), ara = 6.5 - z * 1.6, sakin = [...b.cps, ...b.kapilar].map(o => [T_(o.x), 3.5]).concat([...b.springs, ...b.geysers].map(o => [T_(o.x), 2]), b.cracks.map(o => [o.x, 2]), b.goal ? [[T_((b.gecit || b.goal).x), 8]] : [], b.sonyol ? [[b.sonyol[0] + 6, 9]] : []), var_ = b.ents.filter(e => e.type !== 'balik').map(e => T_(e.x)); let n = 0;
     for (let x = 17; x < c.length - 4; x++) {
       if (!c[x] || [-1, 1].some(d => c[x + d] !== c[x]) || var_.some(q => Math.abs(q - x) < ara) || sakin.some(([q, r]) => Math.abs(q - x) < r) || b.odalar.some(o => o.x0 && Math.abs(x - o.x0) < 7)) continue;
       const S = SURU[b.tur((x + .5) * T)]; let t = S[n % S.length]; const bos = b.ceil[x] ? 16 - c[x] - b.ceil[x] : 12, ust = b.one.some(o => x >= o.x - 1 && x <= o.x + o.w && o.y < 16 - c[x]) || b.boxes.some(o => x >= o.x - 1 && x <= o.x + o.w);

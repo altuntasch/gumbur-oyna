@@ -34,7 +34,8 @@
     // yardım: Gonca tava atar, Zobu yanına sokulanı sersemletir
     if (u.at <= 0 && !this.boss) { let en = null, ed = 1e9; for (const o of this.ents) { if (o.st !== 'act' || o.pasif || o.d.zararsiz || o.sak) continue; const d = Math.abs(o.x - e.x), y = Math.abs((o.y - o.h / 2) - (e.y - 45)); if ((p.kim ? d < 88 && y < 80 : d > 70 && d < 420 && y < 74) && d < ed) { en = o; ed = d; } } if (en) { e.face = Math.sign(en.x - e.x) || 1; e.vur = 0; u.at = 2.8; if (p.kim) { this.stunEnt(en, e.face * 220, -340); this.emit('esvur', en.x, en.y - en.h / 2); } else { this.tavaAt(e.x, e.y - 50, e.face, 1); } } else u.at = .2; }
   };
-  S.tavaAt = function (x, y, f, es) { this.shots.push({ kind: 'tava', mine: 1, es, x: x + f * 26, y, vx: f * 800, vy: 0, g: 0, r: 24, don: f * .74, life: 1.35, hx: x }); this.emit('tavaat', x, y); };
+  S.tavaAt = function (x, y, f, es) { const dev = !es && this.p.pazi > 0; this.shots.push({ kind: 'tava', mine: 1, es, dev, x: x + f * 26, y: dev ? y - 14 : y, vx: f * 800, vy: 0, g: 0, r: dev ? 46 : 24, don: f * (dev ? .62 : .74), life: dev ? 1.7 : 1.35, hx: x }); // dev sopa gücü onun elindekini de büyütür
+    this.emit('tavaat', x, y); };
 
   // ───────── kask, sıçrama, uçuş ─────────
   S.uzKoru = function (from) { const p = this.p; if (p.viz > 0) { p.viz = 0; p.inv = 1; p.vy = -620; this.emit('vizdus', p.x, p.y); return true; } if (!(p.kask > 0) || bolge(this, p.x).hava) return false; p.kask = 0; this.uz.kt = 0; p.inv = K.inv; p.slam = 0; p.ctl = .16; p.jumping = false; p.vx = this.L.kayak ? 260 : (p.x < from ? -1 : 1) * 300; p.vy = -380; p.ground = false; this.freeze = .06; this.emit('kpat', p.x, p.ters ? p.y - 14 : p.y - 76); return true; };

@@ -78,7 +78,7 @@
       .g(18, 4).cp(1).d(4, 'taksi').d(9, 'otobus').f(5, 2, 'nar', 3).f(10, 4, 'bugday', 6).sun(13, 6).e('huysuz', 14)
       .gap(4).mv(0, 2, 2, 2, 0, 3.8).arc(-1, 2, 6)
       .g(14, 6).kapi(3, 'a').tip(1, 'metrokapi').e('kaykay', 9).z(12, 'posta', 'cay+cay simit').f(5, 1, 'bugday', 4)
-      .g(12, 4).sp(2).tip(1, 'musluk').box(4, 6, 4).f(4, 6, 'baklava', 4).e('guvercin', 9, 3).z(9, 'kulube', 'nar+nar simit but').p(9, 7, 2).o(9.5, 7, 'torba')
+      .g(12, 4).sp(2).tip(1, 'musluk').box(4, 6, 4).f(4, 6, 'baklava', 4).gkapi(6, 6, 'nar+simit', 'bulut', 'koli').e('guvercin', 9, 3).z(9, 'kulube', 'nar+nar simit but').p(9, 7, 2).o(9.5, 7, 'torba')
       .g(5, 6).f(1, 1, 'mantar', 3).gap(3).p(1, 1, 1).f(1, 1, 'nar')
       .g(20, 5).cp(1).o(2, 1, 'bumer').d(3, 'taksi').e('huysuz', 13).e('guvercin', 9, 4).ic(16, 9, 'saksi').f(4, 2, 'mantar', 3).f(12, 1, 'bugday', 5)
       .gap(6).mv(0, 0, 2, 2, 0, 3.6).mv(4, 1, 2, 0, 2, 3.6).f(1, 2, 'nar', 4)

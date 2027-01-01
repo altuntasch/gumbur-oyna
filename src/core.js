@@ -49,7 +49,7 @@
       this.gey = L.geysers.map(g => ({ ...g, on: 0, warn: 0 })); this.yaylar = L.yaylar.map(y => ({ ...y })); this.sokak = L.dekor.filter(o => o.ad === 'muzik' || o.ad === 'heykel').map(o => ({ d: o.i, ad: o.ad, x: o.x, y: o.y, k: 0, ok: 0 })); this.tuzak = []; this.para = 0; // tuzak: yerden çıkan ya da tepeden inen canavar vuruşları. para: bu bölümde toplanan
       this.springs = L.springs.map(s => ({ ...s, t: 9 }));
       this.cps = L.cps.map(c => ({ ...c, on: 0 }));
-      this.kapilar = L.kapilar.map(k => ({ ...k, es: L.kapilar.findIndex(q => q !== k && q.ad === k.ad) })); this.gec = null; this.dw = 0;
+      this.kapilar = L.kapilar.map(k => ({ ...k, es: k.giz ? -1 : L.kapilar.findIndex(q => q !== k && q.ad === k.ad) })); this.gec = null; this.dw = 0;
       this.cp = cpIdx; if (dev) { this.count = dev.c; this.suns = dev.s; this.score = dev.p; this.deaths = dev.d; for (const i of dev.y) if (this.foods[i]) { this.foods[i].got = 9; this.foods[i].hidden = false; } dev.z.forEach((n, i) => { const z = this.zulas[i]; if (z) { z.n = Math.min(n, z.yem.length); z.bos = z.n >= z.yem.length; } }); this.cps.forEach((c, i) => { if (i <= cpIdx) c.on = 1; }); }
       const s = this.spawn();
       this.p = { x: s.x, y: s.y, hw: 20, h: 78, vx: 0, vy: 0, face: 1, ground: true, coy: 0, buf: 0, hbuf: 0, atk: 9, slam: 0, inv: 0, hp: (L.boss ? 4 : 3) + this.kolay - this.sert, maxHp: (L.boss ? 4 : 3) + this.kolay - this.sert, ctl: 0, jumping: false, drop: 0, ride: null, dead: 0, run: 0, air: 0, land: 9, ye: 9, tonk: 9, biber: 0, pazi: 0, tuy: 0, cift: 0, bumer: 0, yay: 0, sems: 0 };
@@ -285,7 +285,7 @@
       for (const s of this.springs) { s.t += dt; if (!p.ters && Math.abs(p.x - s.x) < 44 && p.y > s.y - 40 && p.y <= s.y + 2 && (vy > 60 || kay && p.ground)) { p.vy = -K.spring; p.y = s.y - 41; p.ground = false; p.jumping = false; p.slam = 0; p.coy = 0; s.t = 0; this.emit('spring', s.x, s.y); } }
       if (p.atk > K.hitA && p.atk < K.hitB) this.hitbox();
       // kontrol noktası
-      this.cps.forEach((c, i) => { if (!c.on && !p.ters && Math.abs(c.x - p.x) < 60 && Math.abs(c.y - p.y) < 200) { c.on = 1; if (i > this.cp) this.cp = i; if (!this.sert) p.hp = Math.min(p.maxHp, p.hp + 1); this.emit('cp', c.x, c.y - 90); } });
+      this.cps.forEach((c, i) => { if (!c.on && !p.ters && Math.abs(c.x - p.x) < 60 && Math.abs(c.y - p.y) < 200) { c.on = 1; if (i > this.cp) this.cp = i; if (!this.sert) p.hp = Math.min(p.maxHp, p.hp + 1); this.emit('cp', c.x, c.y - 90, { son: c.son }); c.ts = this.t; } });
       // sıvıya düşme
       if (p.y - 26 > LIQ || p.ters && p.y < -40) {
         p.ters = 0;
@@ -495,8 +495,8 @@
         else if (this.solid(tx, ty)) { if (s.mine) { if (s.kind !== 'tava') this.crack(tx, ty, Math.sign(s.vx)); if (s.don) s.don = 0; } s.life = 0; this.emit('pop', s.x, s.y, { kind: s.kind }); }
         if (s.life <= 0) continue;
         if (s.mine) {
-          for (const e of this.ents) if (e.st === 'act' && Math.abs(e.x - s.x) < e.hw + s.r && s.y > e.y - e.h - s.r && s.y < e.y + s.r) { if (SILAH[s.kind]) { if (s.vur === e) break; s.vur = e; if (SILAH[s.kind] === 3) this.balonla(e); else if (e.st === 'act') this.stunEnt(e, Math.sign(s.vx) * 200, -300); if (SILAH[s.kind] === 2) break; } else this.stunEnt(e, Math.sign(s.vx) * 200, -360); s.life = 0; this.emit('pop', s.x, s.y, { kind: s.kind }); break; }
-          const b = this.boss; if (b && b.type === 'dede') { if (!b.gizli && !b.dead && s.x > b.x - 210 && s.y > b.y - b.h) { s.life = 0; if (s.kind === 'yemek') this.besle(s); } } else if (b && !b.dead && Math.abs(b.x - s.x) < b.hw + s.r && s.y > b.y - b.h - s.r && s.y < b.y + s.r) { s.life = 0; this.emit('pop', s.x, s.y, { kind: s.kind }); if (SILAH[s.kind]) { if (b.open > 0) this.hitBoss(1); } else if (!(b.open > 0)) { if (b.type === 'kozkanat' && !b.top || b.day && (b.dol = (b.dol || 0) + 1) < b.day) { b.top = 1; b.flash = 0; this.freeze = .06; this.emit('bosshit', s.x, s.y, { dir: Math.sign(s.vx) || 1, top: 1 }); } else this.dazeBoss(b.type === 'kozkanat' ? 2.3 : b.arka ? 2.2 : 2.6); } } // Közkanat iki topta düşer
+          for (const e of this.ents) if (e.st === 'act' && Math.abs(e.x - s.x) < e.hw + s.r && s.y > e.y - e.h - s.r && s.y < e.y + s.r) { if (SILAH[s.kind]) { if (s.vur === e) break; s.vur = e; if (s.dev && e.tur !== 'asirgan') { this.launch(e, Math.sign(s.vx) * 860, -330); this.freeze = .05; this.addCombo(e); this.emit('bat', e.x, e.y - e.h / 2, { dir: Math.sign(s.vx) }); } else if (SILAH[s.kind] === 3) this.balonla(e); else if (e.st === 'act') this.stunEnt(e, Math.sign(s.vx) * 200, -300); if (SILAH[s.kind] === 2) break; } else this.stunEnt(e, Math.sign(s.vx) * 200, -360); s.life = 0; this.emit('pop', s.x, s.y, { kind: s.kind }); break; }
+          const b = this.boss; if (b && b.type === 'dede') { if (!b.gizli && !b.dead && s.x > b.x - 210 && s.y > b.y - b.h) { s.life = 0; if (s.kind === 'yemek') this.besle(s); } } else if (b && !b.dead && Math.abs(b.x - s.x) < b.hw + s.r && s.y > b.y - b.h - s.r && s.y < b.y + s.r) { s.life = 0; this.emit('pop', s.x, s.y, { kind: s.kind }); if (SILAH[s.kind]) { if (b.open > 0) this.hitBoss(s.dev ? 2 : 1); } else if (!(b.open > 0)) { if (b.type === 'kozkanat' && !b.top || b.day && (b.dol = (b.dol || 0) + 1) < b.day) { b.top = 1; b.flash = 0; this.freeze = .06; this.emit('bosshit', s.x, s.y, { dir: Math.sign(s.vx) || 1, top: 1 }); } else this.dazeBoss(b.type === 'kozkanat' ? 2.3 : b.arka ? 2.2 : 2.6); } } // Közkanat iki topta düşer
         } else if (s.kind === 'yemek') { if (!p.dead && Math.abs(p.x - s.x) < p.hw + 14 && s.y > p.y - p.h && s.y < p.y) { s.life = 0; p.ye = 0; this.puan(100); this.emit('yedi', p.x, p.y - 100); } } // misafirinkini kendi yer
         else if (!p.dead && Math.abs(p.x - s.x) < p.hw + s.r - 5 && s.y + s.r - 5 > p.y - p.h && s.y - s.r + 5 < p.y) { this.hurt(s.x - s.vx * .1); if (s.kind !== 'dalga') { s.life = 0; this.emit('pop', s.x, s.y, { kind: s.kind }); } }
       }
@@ -560,7 +560,9 @@
       const g = this.L.goal, p = this.p; this.goalMsg = (this.goalMsg || 0) - dt;
       if (this.L.kayak) { if (p.x > g.x - 90 && p.ground) this.win(); return; } // kazan sütunun üstünden uçarsa da biter
       if (Math.abs(p.x - g.x) < 90 && p.y > g.y - 170) {
-        if (this.count >= this.quota) { if (p.ground) this.win(); }
+        const q = this.p2 && this.oteki(p); // iki kişide ikisi de kazana gelmeden bitmez
+        if (this.count >= this.quota && q && !q.dead && Math.abs(q.x - g.x) > 420) { if (this.goalMsg <= 0) { this.goalMsg = 2.5; this.emit('bekle', p.x, p.y - 120, { kim: q.kim }); } }
+        else if (this.count >= this.quota) { if (p.ground) this.win(); }
         else if (this.goalMsg <= 0) { this.goalMsg = 2.5; this.emit('need', g.x, g.y - 190, { n: this.quota - this.count }); }
       }
     }
