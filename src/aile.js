@@ -13,7 +13,7 @@
   };
   // ───────── bitiş geçidi ───────── yanınca direğe bayrak çekilir. s: 0 taş devri, 1 şehir, 2 uzay
   M.gecit = (c, o, t) => {
-    const z = M.zone(o.x), s = z > 21 ? 2 : z > 6 && z !== 27 ? 1 : 0, k = o.on ? Math.min(1, ((o.ts == null ? 9 : t - o.ts)) / .7) : 0; if (k > 0) A.glow(c, o.x, o.y - 120, 190, ['#ffc060', '#7ae0ff', '#a08aff'][s], .32 * k);
+    const z = M.zone(o.x), s = z > 33 ? 0 : z > 21 ? 2 : z > 6 && z !== 27 ? 1 : 0, k = o.on ? Math.min(1, ((o.ts == null ? 9 : t - o.ts)) / .7) : 0; if (k > 0) A.glow(c, o.x, o.y - 120, 190, ['#ffc060', '#7ae0ff', '#a08aff'][s], .32 * k);
     c.save(); c.translate(o.x, o.y + 3); kare(c, 'cocuk', 'gecit' + s); if (k > 0) for (const x of [-132, 132]) { c.save(); c.translate(x + 6, -226 * k - 24); kare(c, 'cocuk', 'bayrak' + s + '-' + say(4, A.time * 1.7 + x)); c.restore(); } c.restore();
   };
   // ───────── Resimli Mağara ───────── im: resimlerin sayfası, var_(i): bulunmuş mu, n(i): sayfadaki sırası

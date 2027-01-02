@@ -1,0 +1,99 @@
+// GÜMBÜR — ikinci sezonun (Ateş Sönünce) metinleri, olay tepkileri, açılış ve son sahnesi, "evde" anları, sesleri. uzay-metin.js'ten sonra, main.js'ten önce yüklenir.
+(function (G) {
+  const T = G.T, I = G.SEZON[3].ilk;
+  // o: Zobu, k: Gonca, c: Lokma, d: Çıtçıt. Adları main.js verir
+  G.atesMetin = (o, k, c, d) => ({
+    TIPS: {
+      goncayol: [k + ' yolda tek başına. Tavasıyla vurur, taşı da kendi kırar', ''], ciftz: ['Havadayken bir daha zıpla, daha yükseğe çık', 'Havadayken ZIPLA tuşuna bir daha bas'], damla: ['Damla titreyince altından çekil, sonra vur', ''],
+      mantarz: ['Büyük mantarın şapkası zıplatır', ''], salyangoz: ['Salyangoz yavaş ama inatçı. Vur ya da üstüne bas', ''], dal: ['Düşme! Dallar basamak gibi', ''], sincap: ['Sincap kozalak atar. Kozalağa vur, geri gitsin', ''], sarmasik: ['Sarmaşığa doğru zıpla, tutunursun. Zıplayınca bırakır', ''],
+      karanlik: ['Ateş böceklerini topla, tavan ışık olsun', ''], kostebek: ['Köstebek görmez ama duyar, sıçrayınca çekil', ''], sis: ['Sis kalın. Ağır git, sesi dinle', ''], timsah: ['Bunlar kütük değil! Basınca birazdan dalarlar', ''],
+      kumsal: ['Su yükselir, alçalır. Acele etme', ''], gelgit: ['Kütükler suyla birlikte çıkar. Yükselince geç', ''], yengecs: ['Yengeç üstüne yürür. Tepesine bas ya da vur', ''], midye: ['Midye inci tükürür. İnciye vur, geri gitsin', ''],
+      yuzme: ['Suda zıplamaya bas bas yüz, aşağı tuşu daldırır', 'ZIPLA tuşuna bas bas yüz, aşağı ok daldırır'], kabarcik: ['Nefes kabarcığı ilk darbede patlar, kalbin gitmez. Birazdan yenisi gelir', ''], anasi: ['Denizanası yaylıdır, üstüne düş', ''], akinti: ['Kabarcıklar seni yukarı taşır', ''],
+      karin: ['Balinanın içindesin! Pembe yastıklar zıplatır, yeşil suya düşme', ''], sumuk: ['Sümük zıplar. Havadayken altından geç', ''], cukur: ['Burası çok karanlık. Işığı gördüğüne güvenme', ''], fener: ['Fener balığı ışığıyla kandırır. Titreyince kaç, sonra vur', ''],
+      kaplumbaga: ['Kaplumbağa kendi yüzer. Boşluk ile zıpla, sol ok frenler', 'Kaplumbağa kendi yüzer. ZIPLA ile atla, sol ok frenler'],
+      islak: ['Gözyaşından kaç. Hıçkırınca attığı damlaya vur', ''], nine: ['Yer kızarınca çekil, kol çıkar. Mürekkebi geri yolla', ''], bekci: ['Duvara toslayınca başı döner, o zaman vur', ''], ufuruk: ['Rüzgâra karşı koş. Üç kez üfleyince nefesi biter', ''],
+    },
+    STORY: {
+      [I + 1]: ['Sular altında', 'Taştaki resim ormanı gösteriyordu. Ormanda şapkalı küçük bir halk var, evlerini su basmış. Yağmuru kimin getirdiğini de onlar biliyor.'],
+      [I + 2]: ['Yukarıdan git', 'Orman yolu suyun altında kalmış. ' + k + ' yukarı baktı: dallar, sarmaşıklar, bir de canı sıkılan sincaplar.'],
+      [I + 3]: ['Kim ağlıyor?', 'Bu bulut yağmıyor, ağlıyor. Altında kocaman bir kurbağa oturmuş, adı Islak. Göleti kurumuş, kimse sormamış.'],
+      [I + 4]: ['Karanlık yol', 'Islak göletine kavuştu, yağmur dindi. Kuru yol yerin altından geçiyor. İçerisi zifiri karanlık, ama birkaç küçük ışık ' + k + "'nın tavasını beğendi."],
+      [I + 5]: ['Tanıdık bir ses', 'İkinci resim denizi gösterdi. Deniz bataklığın arkasında, bataklık da sisin içinde. Sisin içinden biri sesleniyor.'],
+      [I + 6]: ['Kim bu kadar çorba koymuş?', k + ' denizi ilk kez görüyor. Bir kaşık aldı, çok tuzlu. Dalmayı bilen yaşlı bir yengeç varmış.'],
+      [I + 7]: ['İlk dalış', 'Yengeç ona bir kabarcık üfledi. ' + k + ' içine girdi, suyun altına baktı ve ateşi bir an unuttu. Burası çok güzel.'],
+      [I + 8]: ['Mürekkep Nine', 'Nine sekiz işi birden yapıyor: örgü, çorba, temizlik... Denizin dibinde ateş arayan birine de ayıracak kolu kalmamış.'],
+      [I + 9]: ['Hop, yuttu!', '"Büyükanneni tanırdım, o da inatçıydı" dedi Nine, yolu gösterdi. O yolun üstünde bir balina esnedi.'],
+      [I + 10]: ['En dip', 'Gıdıklanan balina hapşırdı, ' + k + ' denizin en derinine düştü. Burada ışık yok, ses yok. ' + k + ' ilk kez "Dönsem mi?" dedi.'],
+      [I + 11]: ['Ateşin bekçisi', 'Kaplumbağa ateşi bir kez bir kadına vermiş: ' + k + "'nın büyükannesine. \"Bir daha vermem\" diyor. \"İnsanlar ateşi unutur.\""],
+      [I + 12]: ['Bir kaşık yetti', '"Unutmayız" dedi ' + k + '. "Biz onunla çorba yapıyoruz." Kaplumbağa bir kaşık tattı, gözleri doldu. Koru verdi, sırtını gösterdi: "Atla."'],
+      [I + 13]: ['Kapının önünde', 'Ev göründü. Kor tavada, tava ' + k + "'nın elinde. Tam o sırada bir rüzgâr esti: Üfürük. Nerede ateş görse doğum günü mumu sanıyor."],
+    },
+    LAF: { 0: ['Büyükannem buradan geçmiş'], 1: ['Kurbağa mı? Konuşuruz'], 2: ['Şu bulut ağlıyor mu?'], 3: ['Ağlama, göletin doldu'], 4: ['Ateş denizin dibindeymiş!'], 5: [o + ' değilmiş... Evi özledim'], 6: ['Derin bir nefes al ' + k], 7: ['Işığı kim söndürdü?'], 8: ['Büyükannemi tanıyormuş!'], 9: ['Gıdı gıdı!'], 10: ['O geçtiyse ben de geçerim'], 11: ['Bir kaşık daha?'], 12: ['Kara göründü!'], 13: ['Kor hâlâ yanıyor!'] },
+    PRIZE: { 0: 'İlk resim bulundu', 1: 'Mantar Halkı el salladı', 2: 'Yavru kuş yuvasında', 3: 'Yağmur dindi', 4: 'Işıklar seni geçirdi', 5: 'Sisten çıktın', 6: 'Dalmayı öğrendin', 7: 'Bahçeyi geçtin', 8: 'Nine yolu gösterdi', 9: 'Balina hapşırdı!', 10: 'Dipte bir ışık var', 11: 'Kor artık sende', 12: 'Fırtınayı geçtiniz', 13: 'Üfürük nefessiz kaldı' },
+    // bölüm sonunda evden kısa haber. Çıtçıt'ın kıvılcımını yalnız oyuncu görür
+    EVDE: { 0: [o + ' iki taşı birbirine vurdu. Ateş değil, parmağı yandı.'], 1: [c + ' ıslak odunla davul çalıyor. Odun hiç değilse buna yaradı.'], 2: [o + ' butu güneşe koydu, pişsin diye. Güneş yok.'], 3: ['Yağmur dindi! ' + o + ' hemen odun topladı. Hepsi ıslak.'], 4: [c + ' çorbaya baktı, çorba ona baktı. İkisi de soğuk.'], 5: [o + ' sisli tepeye seslendi: "' + k + '! Çorba hazır!" Hazır değil, özlemiş.'], 6: [d + ' hapşırdı. Bir şey parladı gibi oldu, kimse bakmıyordu.'], 7: [o + ' çiğ patlıcan yedi. Bir daha yemeyecek.'], 8: [c + ' ateşin resmini çizdi, önünde ellerini ısıttı.'], 9: [d + ' yine hapşırdı. ' + o + ' "Çok yaşa" dedi, arkasına bakmadan.'], 10: [o + ' her gece kapıda oturuyor. "Yolu görsün" diyor.'], 11: ['Üçü aynı örtünün altında uyudu. En sıcağı ' + d + '.'], 12: [o + ' kapının önünü süpürdü. İlk kez.'], 13: ['Kapı açık, üçü de eşikte.'] },
+    DOSTLAF: { mhalk0: 'Evimizi su bastı!', mhalk1: 'Yağmuru kurbağa getiriyor!', mhalk2: 'Tepeye çık, orada!', resim0: 'Bunu büyükannem çizmiş!', resim1: 'Ateş denizin dibinde!', resim2: 'O da buradan tek başına geçmiş', yuva: 'Cik cik!', yanki: k + '! Çorba hazır!', pelikan: 'Hoş geldin, çay var', yasli: 'Kabarcığa gir, korkma', yavru: 'Yakaladım!' },
+    BN: { islak: 'Islak', nine: 'Mürekkep Nine', bekci: 'Kor Bekçisi', ufuruk: 'Üfürük' },
+    GUC: { bocek: ['Ateş böcekleri', '#ffd84a', '#fff4b0', 'Işığım geldi!', 'Karanlıkta uzağı görürsün'] },
+    NIDA: { sumuk: 'Şlap!', kostebek: 'Hııı?' },
+    BELA: { damla: 'Somurtkan damla', salyangoz: 'Salyangoz', salyangoz2: 'Turuncu salyangoz', sincap: 'Sincap', baykus: 'Baykuş', yarasa: 'Yarasa', kostebek: 'Köstebek', sivri: 'Sivrisinek', martis: 'Martı', yengecs: 'Yengeç', midye: 'Midye', sumuk: 'Sümük', balonb: 'Balon balığı', balonb2: 'Kırmızı balon balığı', fener: 'Fener balığı', islak: 'Islak', nine: 'Mürekkep Nine', bekci: 'Kor Bekçisi', ufuruk: 'Üfürük', kolu: 'Mürekkep Nine', lavc: 'Kor Bekçisi' },
+    // 10: ateşin söndüğü sabah. 11: ateşin yandığı gece
+    SAHNE: {
+      10: ['Nar Vadisi, şölenin ertesi sabahı', 'Anne, çorba soğuk', 'Ben üflerim!', 'Cıss!', 'Şey... biraz söndü', 'Bu ateşi büyükannem yakmıştı', 'İlk ateşi bulup getireceğim', 'Ben gideyim!', 'Sen yolda korun üstünde et pişirirsin', 'Doğru', 'Akşama kalmaz dönerim!', 'Hapşu!'],
+      11: ['Nar Vadisi, akşam', 'Anne geldi!', 'Ateşi getirdim!', 'Fısss', 'Olsun, çiğ de yenir', 'Ha... ha...', 'HAPŞUUU!', 'Yandı! YANDI!', 'Boşuna mı gittin anne?', 'Yok. Külü ben getirdim', 'Aradığı ateş evdeymiş'],
+    },
+    LAFLAR: ['Yakaladım!', 'Tutundum!', 'Of, mürekkep!', 'Şişti!', 'Nefesi bitti!', 'Derin nefes alıyor, kaç!', 'Hüngür hüngür!', 'Çok yaşa!', 'Evde', 'Eve gir'],
+  });
+
+  // ───────── olaylar: ne görünür ─────────
+  G.atesFX = (k, L_) => { const { txt, P, R, ring, sparks, shards, dust, quake } = k, kab = (x, y, n) => { for (let i = 0; i < n; i++) P(x + R(-16, 16), y + R(-10, 14), { k: 'dot', vx: R(-40, 40), vy: -R(40, 150), r: R(2, 6), life: R(.5, 1), col: i & 1 ? '#c8f4ff' : '#ffffff' }); }; return {
+    kulac: e => kab(e.x, e.y, 5), tutundu: e => { sparks(e.x, e.y, 6, 220, '#b0ff8a'); txt(e.x, e.y - 50, 'Tutundum!', '#dcffc8', 22); }, birak: e => { for (let i = 0; i < 5; i++) P(e.x, e.y, { k: 'dot', vx: R(-120, 120), vy: R(-120, 60), g: 500, r: R(3, 5), life: .6, col: '#8ccc5c' }); },
+    sis: e => { ring(e.x, e.y, 60, '#ffe08a'); txt(e.x, e.y - 40, 'Şişti!', '#ffe6b0', 22); }, dostlaf: e => { const s = L_[e.ad]; if (!s) return; txt(e.x, e.y - (/resim/.test(e.ad) ? 230 : 130), s, /resim/.test(e.ad) ? '#ffd0d8' : '#d8ffc0', 26); k.uzun(); }, yavrudus: e => { txt(e.x, e.y - 30, 'Cik!', '#fff0a0', 28); }, yavrutut: e => { ring(e.x, e.y, 80, '#fff0a0'); sparks(e.x, e.y, 14, 320, '#fff0a0'); txt(e.x, e.y - 60, 'Yakaladım!', '#ffe6b0', 30); },
+    hungur: e => { for (let i = 0; i < 12; i++) P(e.x + (i & 1 ? 70 : -70), e.y, { k: 'dot', vx: R(-320, 320), vy: -R(160, 420), g: 1000, r: R(4, 9), life: 1, col: i % 3 ? '#8cdcff' : '#e0f8ff' }); txt(e.x, e.y - 60, 'Hüngür hüngür!', '#c8ecff', 30); }, karart: e => { for (let i = 0; i < 20; i++) P(e.x, e.y, { vx: R(-620, 620), vy: R(-320, 260), r: R(20, 46), life: R(.7, 1.3), col: '#14102c', al: .8 }); quake(10); txt(e.x, e.y - 90, 'Of, mürekkep!', '#c8b8ff', 30); },
+    icine: e => txt(e.x, e.y - 90, 'Derin nefes alıyor, kaç!', '#dce8ff', 28), uf: e => { quake(12); txt(e.x, e.y - 90, 'FÜÜÜÜÜ!', '#f0f6ff', 44); }, nefes: e => { txt(e.x, e.y - 110, 'Nefesi bitti!', '#ffe6a0', 34); for (let i = 0; i < 8; i++) P(e.x, e.y, { vx: R(-90, 90), vy: -R(40, 120), r: R(14, 24), life: 1, col: '#e8f0ff', al: .5 }); },
+  }; };
+
+  // ───────── ara sahneler ───────── k: main.js'in araçları (uzay-metin.js'teki gibi)
+  const PEMBE = '#ffd0d8', YES = '#b4f07a', uzS = G.uzaySahne, uzC = G.uzaySahneCiz;
+  G.uzaySahne = (k, f, o, t, y, dt, an, de, git, saril) => {
+    if (f.n < 10) return uzS(k, f, o, t, y, dt, an, de, git, saril); const p = k.sim.p, X = f.kam, u = f.u, S = k.S, L = k.sim.L; let es = k.es; const oc = X + 200;
+    if (f.at == null) { f.at = f.n === 10 ? 1 : 0; f.yav = { x: X + 300, st: 'bek', yon: -1 }; f.cit = { x: X + 372, h: 'd', yon: -1 }; }
+    const hop = (q, a, b) => t > a && t < b ? Math.abs(Math.sin(t * 9)) * 20 : 0, kiv = (n, g) => { for (let i = 0; i < n; i++) k.P(f.cit.x - 40, y - 34, { k: 'ember', vx: -k.R(80, g), vy: k.R(-120, 40), g: 200, r: k.R(3, 6), life: k.R(.4, .8), col: i & 1 ? '#ffd060' : '#ff8a2e' }); };
+    if (f.n === 10) { // ateş söner, Gonca yola çıkar
+      if (t < .1) { p.x = X - 120; p.face = 1; es.x = X - 10; es.yon = 1; } if (an(1.4)) { f.yav.st = 'sel'; de(1, f.yav.x, y - 120, 28, YES); } if (an(3)) { f.yav.st = 'bek'; de(2, p.x, y - 140, 30); } if (t > 3.4 && !f.uf) git(oc - 84) && (f.uf = t);
+      if (f.uf) { const v = t - f.uf, vo = o - f.uf, av = q => vo < q && v >= q; f.ufle = v < 1.3 ? 1 : 0; p.face = 1; if (av(.1)) S.play('uf'); if (v < 1.3) f.at = 1 + Math.sin(v * 9) * .35 - v * .5; if (av(1.3)) { f.at = 0; S.play('ciss'); de(3, oc, y - 130, 40, '#e0e8f0'); k.quake(6); for (let i = 0; i < 16; i++) k.P(oc, y - 30, { vx: k.R(-60, 60), vy: -k.R(60, 200), r: k.R(14, 30), life: k.R(.8, 1.6), col: '#8c8894', al: .6 }); f.is_ = 1; }
+        if (av(3)) { p.face = -1; de(4, p.x, y - 140, 28); } if (av(4.8)) { es.st = 'sel'; de(5, es.x, y - 176, 28, PEMBE); } if (av(6.8)) { de(6, es.x, y - 176, 28, PEMBE); } if (av(8.8)) { es.st = 'bek'; de(7, p.x, y - 140, 30); } if (av(10.2)) { es.st = 'sel'; de(8, es.x, y - 176, 27, PEMBE); } if (av(12.6)) { es.st = 'bek'; de(9, p.x, y - 140, 26); }
+        if (v > 13.6 && v < 19) { es.yon = -1; es.st = 'kos'; es.x -= 190 * dt; f.yav.st = 'sel'; } if (av(13.9)) de(10, es.x, y - 176, 30, PEMBE); if (av(16.4)) { f.cit.h = 'h'; de(11, f.cit.x, y - 110, 26, YES); S.play('hapsu'); kiv(5, 260); } if (av(17.1)) f.cit.h = 'd'; if (av(18.4)) k.bit(); }
+    } else { // 11: kor söner, Çıtçıt hapşırır, ateş yanar
+      if (t < .1) { p.x = X + 92; p.face = -1; es.x = X - 620; es.yon = 1; es.st = 'kos'; f.kor = 1; } if (t < 2.7) { es.x += (X - 60 - es.x) * Math.min(1, dt * 1.7); if (an(1)) { f.yav.st = 'hop'; de(1, f.yav.x, y - 120, 30, YES); } } if (an(2.7)) { es.st = 'sel'; de(2, es.x, y - 176, 32, PEMBE); }
+      if (an(4.5)) { S.play('uf'); for (let i = 0; i < 26; i++) k.P(X - 700 + k.R(0, 500), y - k.R(30, 190), { k: 'dot', vx: k.R(700, 1100), vy: k.R(-20, 20), r: k.R(2, 5), life: 1, col: '#f0f6ff' }); } if (an(5.2)) { f.kor = 0; S.play('ciss'); de(3, es.x + 40, y - 120, 30, '#e0e8f0'); es.st = 'bek'; f.yav.st = 'bek'; for (let i = 0; i < 8; i++) k.P(es.x + 36, y - 60, { vx: k.R(20, 90), vy: -k.R(50, 130), r: k.R(10, 18), life: 1.1, col: '#8c8894', al: .6 }); }
+      if (an(8)) de(4, p.x, y - 140, 28); if (t > 8.6 && t < 10.6) { f.yav.st = 'kos'; f.yav.yon = -1; f.yav.x += (X + 4 - f.yav.x) * Math.min(1, dt * 2.6); } if (an(10.6)) f.yav.st = 'bek'; if (an(10.4)) { for (let i = 0; i < 9; i++) k.P(oc + k.R(-20, 20), y - 12, { vx: k.R(60, 160), vy: -k.R(20, 90), r: k.R(6, 12), life: 1.1, col: '#a8a4ac', al: .6 }); }
+      if (an(11.3)) { de(5, f.cit.x, y - 110, 26, YES); S.play('icine'); } f.cit.s = t > 11.3 && t < 13.2 ? 1 + (t - 11.3) * .12 : 1; if (an(13.2)) { f.cit.h = 'h'; de(6, f.cit.x - 20, y - 130, 46, YES); S.play('hapsu'); kiv(26, 620); k.quake(16); } if (an(13.45)) { f.at = .01; S.play('alevlen'); k.ring(oc, y - 50, 220, '#ffc060'); } if (f.at > 0) f.at = Math.min(2.2, f.at + dt * 2.6);
+      if (an(14)) f.cit.h = 'd'; if (an(14.6)) { de(7, X + 20, y - 220, 44, '#ffe08a'); f.yav.st = 'dans'; f.hep = 1; S.play('win'); } if (t > 15.6 && es.st !== 'saril' && t < 17 && git(es.x + 40)) { p.face = -1; } if (an(16)) { es.yon = 1; } if (an(17)) { saril(); } if (an(20)) { es = k.es; es.st = 'bek'; es.x = X - 70; es.yon = 1; p.x = X + 92; p.face = -1; f.yav.st = 'bek'; f.yav.yon = -1; f.hep = 0; de(8, f.yav.x + 30, y - 120, 28, YES); } if (an(22)) { es.st = 'sel'; de(9, es.x, y - 176, 28, PEMBE); }
+      if (an(25)) { f.yav.st = 'hop'; S.play('zil'); k.quake(3); } if (an(25.6)) { f.kapT = t; f.kapS = k.soz11; } if (t > 30) k.bit();
+    }
+  };
+  // ateş çukuru: g 0 kül, 1 küçük ateş, 2 koca ateş
+  const ates = (c, A, kare, x, y, g) => {
+    const t = A.time, iz = v => Math.round(v / 2) * 2; for (const [q, w, h, a] of [['#2a140e', 74, 18, 0], ['#6c6470', 70, 14, 2], ['#8c8490', 62, 6, 2]]) { c.fillStyle = q; c.fillRect(iz(x - w), iz(y - h + a), w * 2, h); } for (const d of [-1, 1]) { c.save(); c.translate(x, y - 14); c.rotate(d * .22); c.fillStyle = '#2a140e'; c.fillRect(-50, -8, 100, 15); c.fillStyle = g > 0 ? '#8c5c38' : '#4c4044'; c.fillRect(-48, -6, 96, 10); c.restore(); }
+    if (g <= 0) { for (let i = 0; i < 3; i++) { const k = (t * .25 + i / 3) % 1; A.puff(c, x + Math.sin(i * 4 + t) * 10, y - 24 - k * 110, 9 + k * 20, '#a8a4b0', .35 * (1 - k)); } return; }
+    A.glow(c, x, y - 40 * g, 210 * g, '#ff8a2e', .42); const s = Math.floor(t * 9); for (const [q, a] of [['#8c1c14', 1.08], ['#e8481c', 1], ['#ff8a2c', .78], ['#ffc848', .54], ['#fff4b8', .3]]) { c.fillStyle = q; for (let d = -2; d <= 2; d++) { const H = (108 - Math.abs(d) * 30 + 26 * Math.sin(s * 1.7 + d * 2.3)) * g * a, W = (20 - Math.abs(d) * 2) * g * a; for (let v = 0; v < H; v += 4) { const u = v / H, w = W * Math.pow(1 - u, .7) * (u < .2 ? .7 + u * 1.5 : 1); if (w < 1) break; c.fillRect(iz(x + d * 17 * g * a + Math.sin(t * 7 + v * .07 + d) * 6 * u * g - w), iz(y - 12 - v) - 4, Math.max(2, iz(w * 2)), 4); } } } for (let i = 0; i < 8 * g; i++) { const k = (t * .9 + i * .37) % 1; c.fillStyle = i & 1 ? '#ffe08a' : '#ff8a2c'; c.globalAlpha = 1 - k; c.fillRect(iz(x + Math.sin(i * 5 + t) * 44 * g), iz(y - 60 * g - k * 170 * g), 4, 4); } c.globalAlpha = 1; if (g > 1.5) for (let i = 0; i < 9; i++) { const k = (t * .16 + i / 9) % 1; A.puff(c, x + Math.sin(i * 3 + t * .4) * 26 * k + k * 90, y - 190 - k * 620, 24 + k * 50, '#b8a8b4', .34 * (1 - k)); }
+  };
+  G.uzaySahneCiz = (c, k, f) => {
+    if (f.n < 10) return uzC(c, k, f); const M = G.Tema, A = G.Art, kare = M.kare, X = f.kam, L = k.sim.L, y = L.gy(X), z = M.zone(X), bas = (ad, x, s = 1) => { c.save(); c.translate(x, y + 4); c.scale(s, s); kare(c, z, ad); c.restore(); };
+    bas('magara', X + 470, 1.2); bas('kazan', X - 330); bas('zagac', X - 520); ates(c, A, kare, X + 200, y + 4, f.at || 0); if (!f.yav) return; M.cocuk(c, { x: f.yav.x, y, st: f.yav.st, t: A.time, yon: f.yav.yon, pet: 0 });
+    c.save(); c.translate(f.cit.x, y); c.scale(f.cit.s || 1, f.cit.s || 1); M.citcit(c, 0, f.hep ? -Math.abs(Math.sin(A.time * 9)) * 22 : 0, f.hep ? 'h' : f.cit.h, f.cit.yon); c.restore(); const es = k.es; if (f.n === 11 && f.kor && es) { const x = es.x + 40, Y = y - 70; A.glow(c, x, Y, 60, '#ff9a3a', .9); c.save(); c.translate(x, Y); kare(c, 34, 'kor'); c.restore(); }
+  };
+  // sonuç ekranındaki küçük ev: ateşsiz ocak, Zobu, Lokma ve Çıtçıt. i: bölümün sezondaki yeri, t: geçen süre
+  G.evdeCiz = (c, w, h, i, t) => {
+    const M = G.Tema, A = G.Art, kare = M.kare, y = h - 14; c.fillStyle = '#2a1a22'; c.fillRect(0, 0, w, h); c.fillStyle = '#3c2630'; c.fillRect(0, y - 4, w, h); c.fillStyle = '#54343c'; c.fillRect(0, y - 4, w, 4); const x0 = w / 2, g = i % 4, hap = [6, 9, 11].includes(i) ? t % 3.4 : 9; ates(c, A, kare, x0 + 6, y, 0);
+    const zip = g === 0 ? Math.abs(Math.sin(t * 5)) * 6 : 0; M.A.hero(c, { x: x0 - 92, y: y - zip, h: 78, vx: 0, vy: 0, face: 1, ground: true, run: 0, atk: g === 0 && t % 1.4 < .28 ? t % 1.4 : 9, land: 9, ye: 9, tonk: g === 0 && t % 2.8 < .5 ? .2 : 9, inv: 0, ctl: 0, slam: 0, dead: 0, es: 1 }); M.cocuk(c, { x: x0 + 80, y, st: g === 1 ? 'hop' : g === 2 ? 'sel' : 'bek', t, yon: -1, pet: 0 }); M.citcit(c, x0 + 152, y - (hap < .3 ? 10 : 0), hap < .3 ? 'h' : i === 11 ? 'u' : 'd', -1);
+    if (hap < .7) for (let n = 0; n < 7; n++) { const q = hap / .7, a = (n - 3) * .2; c.globalAlpha = 1 - q; c.fillStyle = n & 1 ? '#ffe08a' : '#ff8a2e'; c.fillRect(Math.round(x0 + 122 - Math.cos(a) * 64 * q), Math.round(y - 32 + Math.sin(a) * 50 * q), 5, 5); c.globalAlpha = 1; }
+  };
+  // ───────── sesler ─────────
+  const ses0 = G.uzaySes; G.uzaySes = (tone, hiss, N) => Object.assign(ses0(tone, hiss, N), {
+    kulac: t => { hiss(t, .16, .18, 500, .8, 'lowpass'); tone(t, 240, .14, .12, 'sine', 420); }, tutundu: t => { hiss(t, .1, .3, 1600, 1, 'bandpass'); tone(t, 300, .1, .2, 'triangle', 420); }, birak: t => tone(t, 420, .16, .2, 'sine', 820), sis: t => tone(t, 160, .3, .26, 'sine', 520), dostlaf: t => [0, 4, 7].forEach((q, i) => tone(t + i * .07, N(72 + q), .12, .14, 'triangle')), yavrudus: t => tone(t, 1600, .2, .16, 'sine', 900), yavrutut: t => [0, 4, 7, 12].forEach((q, i) => tone(t + i * .06, N(76 + q), .14, .16, 'triangle')),
+    hungur: t => { for (let i = 0; i < 4; i++) tone(t + i * .22, 420 - i * 30, .2, .26, 'sawtooth', 260 - i * 20); }, karart: t => { hiss(t, .4, .5, 300, .8, 'lowpass'); tone(t, 120, .4, .3, 'sine', 60); }, icine: t => hiss(t, .9, .4, 400, 1.2, 'bandpass', 2400), uf: t => { hiss(t, 1.6, .6, 900, .6, 'bandpass', 380); tone(t, 180, 1.2, .1, 'sine', 110); }, nefes: t => { for (let i = 0; i < 3; i++) hiss(t + i * .3, .2, .3, 700, 1, 'bandpass', 300); }, ciss: t => { hiss(t, .9, .6, 4200, .7, 'highpass'); tone(t, 700, .5, .06, 'sine', 200); },
+    hapsu: t => { hiss(t, .1, .3, 900, 1, 'bandpass', 2600); hiss(t + .12, .28, .9, 2400, .6, 'bandpass', 500); tone(t + .12, 760, .2, .3, 'square', 240); }, alevlen: t => { hiss(t, 1.1, .7, 260, .7, 'lowpass', 1400); tone(t, 90, .8, .4, 'triangle', 220); [0, 4, 7, 12, 16].forEach((q, i) => tone(t + .25 + i * .07, N(64 + q), .4, .14, 'triangle')); },
+  });
+})(globalThis.GB = globalThis.GB || {});

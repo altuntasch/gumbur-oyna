@@ -20,7 +20,7 @@
   };
   // puan: küçük lokma 100, tabak 200, ziyafet 500, dev yemek 2000-5000. Art arda yedikçe çarpan büyür
   const DEGER = G.DEGER = { ...Object.fromEntries('bugday nar mantar elma muz uzum cilek kiraz portakal havuc misir domates patlican lokum cay ayran'.split(' ').map(k => [k, 100])), ...Object.fromEntries('balik simit yumurta karpuz peynir bal ananas corba pilav patates kruvasan kurabiye dondurma krep sosisli taco'.split(' ').map(k => [k, 200])), ...Object.fromEntries('but baklava lahmacun pide doner kebap kofte manti dolma kunefe pizza burger sushi ramen donut pasta'.split(' ').map(k => [k, 500])), devkarpuz: 2000, devdonut: 2000, devpizza: 3000, devburger: 3000, devbaklava: 4000, devdoner: 4000, devbut: 5000, devpasta: 5000, bozuk: 100, banknot: 200, zarf: 200, cuzdan: 500, kulce: 500, devkumbara: 3000, devkese: 5000, tup: 100, marsbiber: 100, buzlu: 100, tup2: 100, buzlu2: 200, pamuk: 200, halkas: 200, devpeynir: 4000, devpamuk: 4000 };
-  const KATLAR = [[20, 4], [12, 3], [5, 2]], CANPUAN = G.CANPUAN = 100000, COKCAN = G.COKCAN = 9, SURE = G.SURE = { biber: 9, pazi: 14, tuy: 16, bumer: 16, yay: 14, sems: 18, isin: 16, kopukt: 14, tokmak: 14, gazoz: 14, yorunge: 16, cekim: 14, el: 18, viz: 7 }, dev_ = k => k.startsWith('dev'), odul_ = k => k.startsWith('o-'); // CANPUAN: bir bölümde her bu kadar puanda bir can. COKCAN: en çok can
+  const KATLAR = [[20, 4], [12, 3], [5, 2]], CANPUAN = G.CANPUAN = 100000, COKCAN = G.COKCAN = 9, SURE = G.SURE = { biber: 9, pazi: 14, tuy: 16, bumer: 16, yay: 14, sems: 18, isin: 16, kopukt: 14, tokmak: 14, gazoz: 14, yorunge: 16, cekim: 14, el: 18, bocek: 26, viz: 7 }, dev_ = k => k.startsWith('dev'), odul_ = k => k.startsWith('o-'); // CANPUAN: bir bölümde her bu kadar puanda bir can. COKCAN: en çok can
 
   const ZD = { kutuk: { hw: 34, h: 74, son: 1 }, kaya: { hw: 42, h: 84, son: 1 }, cali: { hw: 48, h: 62 }, kafa: { hw: 62, h: 92 }, agac: { hw: 26, h: 250 }, gizli: { hw: 30, h: 60, son: 1 }, kup: { hw: 46, h: 98, son: 1 }, totem: { hw: 44, h: 136 }, yuva: { hw: 58, h: 76, son: 1 }, kovan: { hw: 40, h: 104, son: 1 } }; // son: boşalınca kırılıp gider
 
@@ -54,7 +54,7 @@
       const s = this.spawn();
       this.p = { x: s.x, y: s.y, hw: 20, h: 78, vx: 0, vy: 0, face: 1, ground: true, coy: 0, buf: 0, hbuf: 0, atk: 9, slam: 0, inv: 0, hp: (L.boss ? 4 : 3) + this.kolay - this.sert, maxHp: (L.boss ? 4 : 3) + this.kolay - this.sert, ctl: 0, jumping: false, drop: 0, ride: null, dead: 0, run: 0, air: 0, land: 9, ye: 9, tonk: 9, biber: 0, pazi: 0, tuy: 0, cift: 0, bumer: 0, yay: 0, sems: 0 };
       if (L.kayak) { this.p.h = 118; this.p.hw = 30; } // kazanın içinde
-      this.safe = { x: s.x, y: s.y }; if (L.uzay && this.uzKur) this.uzKur(dev); // dördüncü sezonun kuralları uzay.js içinde
+      this.safe = { x: s.x, y: s.y }; if ((L.uzay || L.ates) && this.uzKur) this.uzKur(dev); // dördüncü sezonun kuralları uzay.js içinde
       if (L.boss) this.mkBoss(L.boss);
       if (L.kiler) { this.kiler = { sn: 60, ses: 0, x: L.kiler, hafif: 0, son: '' }; this.foods.forEach((f, i) => { f.raf = i; f.nes = 0; f.kind = this.kilerYem(i, 0); }); this.zulas.forEach((z, i) => this.kupDol(z, 0)); }
       if (G.IKI && !L.sahne && this.ikiKur) this.ikiKur(); // iki kişilik oyun: iki.js
@@ -264,7 +264,7 @@
       let r = this.moveY(p, p.vy * dt, p.drop > 0);
       if (r === 1 && p.slam > .13) { // gümleme çatlak blokları deler
         const y = Math.floor((p.ters ? p.y - p.h - 6 : p.y) / T); let any = false;
-        for (let x = Math.floor((p.x - p.hw) / T); x <= Math.floor((p.x + p.hw) / T); x++) any = !p.kim && this.crack(x, y, 0) || any;
+        for (let x = Math.floor((p.x - p.hw) / T); x <= Math.floor((p.x + p.hw) / T); x++) any = (!p.kim || L.ates) && this.crack(x, y, 0) || any;
         if (any) { this.freeze = .04; r = 0; }
       }
       if (this.uz) r = this.uzYer(r, inp);
@@ -283,12 +283,12 @@
       } else { p.air += dt; if (r === -1) p.vy = 0; }
       // yaylı mantar
       for (const z of this.zulas) z.t += dt;
-      for (const s of this.springs) { s.t += dt; if (!p.ters && Math.abs(p.x - s.x) < 44 && p.y > s.y - 40 && p.y <= s.y + 2 && (vy > 60 || kay && p.ground)) { p.vy = -K.spring; p.y = s.y - 41; p.ground = false; p.jumping = false; p.slam = 0; p.coy = 0; s.t = 0; this.emit('spring', s.x, s.y); } }
+      for (const s of this.springs) { s.t += dt; if (!p.ters && Math.abs(p.x - s.x) < 44 && p.y > s.y - 40 && p.y <= s.y + 2 && (vy > 60 || kay && p.ground)) { p.vy = -K.spring * (L.ates ? this.zc(p.x) : 1); p.y = s.y - 41; p.ground = false; p.jumping = false; p.slam = 0; p.coy = 0; s.t = 0; this.emit('spring', s.x, s.y); } }
       if (p.atk > K.hitA && p.atk < K.hitB) this.hitbox();
       // kontrol noktası
       this.cps.forEach((c, i) => { if (!c.on && !p.ters && Math.abs(c.x - p.x) < 60 && Math.abs(c.y - p.y) < 200) { c.on = 1; if (i > this.cp) this.cp = i; if (!this.sert) p.hp = Math.min(p.maxHp, p.hp + 1); this.emit('cp', c.x, c.y - 90, { son: c.son }); c.ts = this.t; } });
       // sıvıya düşme
-      if (p.y - 26 > LIQ || p.ters && p.y < -40) {
+      if (p.y - 26 > (L.ates ? this.suY(p.x) : LIQ) || p.ters && p.y < -40) {
         p.ters = 0;
         this.emit('splash', p.x, LIQ); p.hp--; p.slam = 0; this.combo = 0;
         if (p.hp <= 0) this.die(); else { p.x = this.safe.x; p.y = this.safe.y; p.vx = p.vy = 0; p.inv = 1.6; p.ctl = .2; this.emit('warp', p.x, p.y); }
@@ -316,7 +316,7 @@
         if (this.boss) { const b = this.boss, dx = b.x - s.x, dy = b.y - b.h / 2 - s.y, d = Math.hypot(dx, dy) || 1; if ((dx * f > 0 || b.type === 'dede') && (!b.gizli || b.type === 'mudur')) { s.vx = dx / d * 950; s.vy = dy / d * 950; s.g = 0; } }
         this.emit('bat', s.x, s.y, { dir: f });
       }
-      for (let x = Math.floor(x0 / T); x <= Math.floor(x1 / T); x++) for (let y = Math.floor(y0 / T); y <= Math.floor((y1 - 10) / T); y++) if (this.tile(x, y) === 3) { if (p.kim) { if (p.sert !== this.swing) { p.sert = this.swing; hit = 1; this.emit('sert', (x + .5) * T, (y + .5) * T, { dir: f }); } } else { this.crack(x, y, f); hit = 1; this.freeze = .035; } }
+      for (let x = Math.floor(x0 / T); x <= Math.floor(x1 / T); x++) for (let y = Math.floor(y0 / T); y <= Math.floor((y1 - 10) / T); y++) if (this.tile(x, y) === 3) { if (p.kim && !this.L.ates) { if (p.sert !== this.swing) { p.sert = this.swing; hit = 1; this.emit('sert', (x + .5) * T, (y + .5) * T, { dir: f }); } } else { this.crack(x, y, f); hit = 1; this.freeze = .035; } }
       for (const o of this.foods) if (o.hidden && Math.abs(o.x - (x0 + x1) / 2) < 84 && o.y > y0 - 60 && o.y < y1 + 20) { o.hidden = false; o.pop = 1; o.vy = -300; o.vx = 0; o.t = 0; hit = 1; this.emit('secret', o.x, o.y); this.puan(200); }
       for (const z of this.zulas) if (z[W] !== this.swing && z.x + z.hw + 24 > x0 && z.x - z.hw - 24 < x1 && z.y > y0 && z.y - z.h < y1 + 8) { z[W] = this.swing; if (this.zula(z, f)) { hit = 1; this.freeze = .045; } }
       for (const o of [...this.springs, ...this.cps]) if (o[W] !== this.swing && Math.abs(o.x - (x0 + x1) / 2) < 84 && Math.abs(o.y - p.y) < 90) { o[W] = this.swing; hit = 1; this.freeze = .035; if ('t' in o) { o.t = .05; this.emit('davul', o.x, o.y - 40); } else { this.emit('tas', o.x, o.y - 80); if (o.on && !o.yem) { o.yem = 1; this.foods.push({ x: o.x, y: o.y - 150, kind: 'bal', r: 46, got: 0, t: 0, pop: 1, yu: 1, vy: -420, vx: -f * 90 }); } } }
