@@ -31,8 +31,6 @@
     z(dx, tip, yem, up = 0) { this.zulas.push({ x: this.X(dx), y: this.Y(up), up, tip, yem: yem.split(' ').map(q => q.split('+')) }); return this; }
     sun(dx, up) { this.foods.push({ x: this.X(dx), y: this.Y(up + .5), kind: 'gunes' }); return this; }
     // ödül: can, kalp, torba, biber, pazi, tuy. Kotaya ve yemek yüzdesine girmez
-    kart(dx, up) { this.kartlar.push({ x: this.X(dx), y: this.Y(up), up, tip: 'posta', yem: [['zarf', 'zarf'], ['banknot']], odul: 'kart' }); return this; } // saklı posta kutusu, son vuruşta kartpostal çıkar
-    resim(dx, up) { this.kartlar.push({ x: this.X(dx), y: this.Y(up), up, tip: 'kaya', yem: [['nar', 'nar'], ['but']], odul: 'resim' }); return this; } // birinci sezon: içinden mağara resmi çıkan kaya
     o(dx, up, kind) { this.oduller.push({ x: this.X(dx), y: this.Y(up + .5), kind: 'o-' + kind }); return this; }
     e(type, dx, up = 0) { this.ents.push({ type, x: this.X(dx), y: this.Y(up) }); return this; }
     cp(dx) { this.cps.push({ x: this.X(dx), y: this.Y(0) }); return this; }
@@ -58,7 +56,6 @@
     isik(dx, yon) { (this.isiklar = this.isiklar || []).push({ x: this.X(dx), yon, y0: this.c * T, y1: this.Y(0) }); return this; }
     ak(dx, w, up0, up1, vx, vy) { (this.akimlar = this.akimlar || []).push({ x0: (this.m + dx) * T, x1: (this.m + dx + w) * T, y0: this.Y(up1), y1: this.Y(up0), vx, vy }); return this; }
     gt(dx, up, r = 40, s = 0, f = 1, vx = 0) { const x = this.X(dx), y = this.Y(up + .5); (this.goktaslar = this.goktaslar || []).push({ x, x0: x, y, by: y, r, s, f, vx, tip: this.goktaslar.length % 3 }); return this; }
-    parca(dx, up) { this.kartlar.push({ x: this.X(dx), y: this.Y(up), up, tip: 'konteyner', yem: [['tup', 'tup2'], ['halkas', 'pamuk']], odul: 'parca' }); return this; }
     // bitiş: dx'te bayraklı geçit durur, geçince son kayıt olur; kazan on iki karo ilerideki sakin yolun sonundadır. Kayakta ve ipli bulutta geçit yoktur
     end(dx, tur) { if (!this.kot && tur !== 'ip') { const x = this.X(dx), y = this.Y(0), son = this.cols.length - this.m; this.gecit = { x, y }; this.cps.push({ x, y, son: 1 }); this._push(13, this.h); this.sonyol = [this.m, this.m + 13]; dx -= son - 12; } this.goal = { x: this.X(dx), y: this.Y(0), tur }; return this; }
     // mağara duvarındaki resmin yeri: oyuncu i. bölümün resmini bulduysa görünür
@@ -82,7 +79,7 @@
       .g(5, 6).tip(1, 'kroki').f(1, 1, 'bugday', 3)
       .g(9, 4).br(5, 0, 1, 4, 'nar').tip(1, 'break').f(7, 1, 'mantar', 2)
       .gap(3).arc(-1, 2, 5)
-      .g(12).cp(2).e('pit', 7).e('pit', 10).p(5, 2, 3).p(8, 4, 3).f(8, 4, 'nar', 3).resim(9, 4).p(5, 7, 2).o(5.5, 7, 'torba')
+      .g(12).cp(2).e('pit', 7).e('pit', 10).p(5, 2, 3).p(8, 4, 3).f(8, 4, 'nar', 3).p(5, 7, 2).o(5.5, 7, 'torba')
       .g(12, 5).tip(2, 'kapi').kapi(6, 'a').f(1, 1, 'bugday', 3).z(10, 'cali', 'mantar+mantar bal')
       .gap(4).mv(0, 0, 2, 2, 0, 4).f(1, 2, 'bugday', 2)
       .g(14, 4).tip(1, 'slam').br(5, 0, 3, 1, 'bal').box(4, 5, 5).sun(6, 5).sp(2).e('uc', 10, 3).f(10, 1, 'mantar', 3)
@@ -91,8 +88,8 @@
       .gap(3).p(1, 1, 1).f(1, 1, 'nar')
       .g(10, 5).cp(1).e('tuk', 8).tip(3, 'seed').f(5, 1, 'mantar', 2)
       .g(3, 7).f(1, 1, 'bugday')
-      .gap(4).arc(0, 1, 4, 'nar')
-      .g(16, 4).e('pit', 4).e('dik', 8).e('pit', 11).tip(2, 'bounce').p(3, 5, 4).sun(4, 5).f(5, 5, 'bal', 2).f(12, 1, 'bugday', 3)
+      .gap(4).p(1, -1, 2).arc(0, 1, 4, 'nar')
+      .g(16, 4).e('pit', 4).e('dik', 8).e('pit', 11).tip(2, 'bounce').p(8, 3, 2).p(3, 5, 4).sun(4, 5).f(5, 5, 'bal', 2).f(12, 1, 'bugday', 3)
       .g(24, 4).sp(2).box(4, 6, 4).f(4, 6, 'nar', 3).p(10, 7, 3).f(10, 7, 'simit', 3).p(15, 7, 5).z(18, 'kutuk', 'cay simit+simit but', 7).e('boga', 12).o(8, 1, 'biber').f(9, 1, 'bugday', 4).z(21, 'kafa', 'yumurta but simit+simit')
       .g(6, 6).hid(2, 2, 'bal').f(1, 1, 'mantar', 3)
       .gap(3).arc(-1, 2, 5)
@@ -112,7 +109,7 @@
       .g(12, 5).cp(1).e('dik', 6).e('pit', 9).p(3, 2, 3).p(6, 4, 3).sun(7, 4).p(9, 7, 2).o(9.5, 7, 'torba').f(3, 2, 'mantar', 3)
       .gap(3).p(1, 2, 1).f(1, 2, 'nar')
       .g(5, 7).f(1, 1, 'bugday', 3)
-      .g(12, 4).tip(1, 'boga').e('boga', 8).f(2, 1, 'mantar', 2).p(4, 3, 3).f(4, 3, 'nar', 3).resim(5, 3).z(1, 'cali', 'nar+nar mantar+nar')
+      .g(12, 4).tip(1, 'boga').e('boga', 8).f(2, 1, 'mantar', 2).p(4, 3, 3).f(4, 3, 'nar', 3).z(1, 'cali', 'nar+nar mantar+nar')
       .g(9, 5).e('asirgan', 2).kapi(4, 'a', 0, 'yumurta baklava+baklava').z(7, 'gizli', 'karpuz+karpuz', 2)
       .g(3, 7).hid(1, 2, 'bal')
       .gap(4).mv(1, 0, 2, 0, 1.5, 3.4).f(1, 3, 'bugday', 2)
@@ -127,7 +124,7 @@
       .g(10, 6).e('uc', 3, 3).e('uc', 7, 3).e('boga', 8).f(2, 1, 'nar', 3).kapi(1, 'b')
       .g(4, 4).br(0, 0, 4, 1, 'bal').g(6, 6).f(1, 1, 'mantar', 3)
       .g(4, 8).f(0, 1, 'bugday', 3)
-      .g(14, 4).e('dik', 3).kapi(5, 'd').end(10)
+      .g(14, 4).p(0, 2, 2).e('dik', 3).kapi(5, 'd').end(10)
       .oda(4, b => b.roof(3).g(8, 5).kapi(2, 'a').f(4, 1, 'mantar', 3)
         .gap(3).p(1, 1, 1).f(1, 1, 'nar')
         .g(7, 6).e('tuk', 5).z(2, 'kafa', 'but simit+simit')
@@ -157,7 +154,7 @@
       .g(8, 5).sp(2).box(4, 6, 4).f(4, 6, 'bal', 4).gkapi(7, 6, 'nar+nar', 'resimli').e('pit', 6).z(4, 'kaya', 'mantar baklava+baklava karpuz but')
       .gap(6).cr(0, 0, 2).cr(3, 1, 2).arc(0, 2, 6, 'nar')
       // ay ışığında bataklık
-      .b(2).g(13, 6).cp(2).e('kurbaga', 7).e('kurbaga', 10).o(2, 3, 'tuy').p(6, 3, 4).f(6, 3, 'mantar', 4).resim(8, 3).z(4, 'agac', 'karpuz yumurta+nar karpuz').z(12, 'gizli', 'simit+cay+simit')
+      .b(2).g(13, 6).cp(2).e('kurbaga', 7).e('kurbaga', 10).o(2, 3, 'tuy').p(6, 3, 4).f(6, 3, 'mantar', 4).z(4, 'agac', 'karpuz yumurta+nar karpuz').z(12, 'gizli', 'simit+cay+simit')
       .g(9, 6).kapi(4, 'a', 0, 'mantar baklava+baklava').f(6, 1, 'nar', 2).e('asirgan', 7)
       .g(4, 8).f(1, 1, 'nar', 2).hid(2, 2)
       .gap(4).mv(1, 0, 2, 0, 1.6, 3.2).f(1, 2, 'mantar', 2)
@@ -186,14 +183,14 @@
       .g(4, 6).gap(4).mv(1, 0, 2, 0, 2, 4).f(1, 3, 'nar', 2)
       .g(8, 8).cp(1).e('paytak', 4).e('paytak', 6).f(3, 1, 'bugday', 3)
       .g(9, 5).br(6, 0, 1, 4, 'nar').e('dik', 3).f(2, 1, 'balik', 2).hid(8, 2)
-      .g(20, 5).sp(3).box(5, 6, 4).f(5, 6, 'bal', 2).z(8, 'kafa', 'but yumurta+yumurta', 6).p(11, 6, 3).f(11, 6, 'balik', 3).p(16, 7, 3).f(16, 7, 'simit', 3).resim(17, 7).e('paytak', 10).e('boga', 14).o(4, 1, 'pazi').f(10, 1, 'bugday', 4).z(18, 'agac', 'karpuz nar+nar karpuz')
+      .g(20, 5).sp(3).box(5, 6, 4).f(5, 6, 'bal', 2).z(8, 'kafa', 'but yumurta+yumurta', 6).p(11, 6, 3).f(11, 6, 'balik', 3).p(16, 7, 3).f(16, 7, 'simit', 3).e('paytak', 10).e('boga', 14).o(4, 1, 'pazi').f(10, 1, 'bugday', 4).z(18, 'agac', 'karpuz nar+nar karpuz')
       .gap(6).cr(1, 0, 2).cr(4, 1, 1).tip(-3, 'crumble').arc(0, 2, 6)
       .g(10, 6).e('uc', 3, 3).e('tuk', 8).o(5, 3, 'torba').f(2, 1, 'mantar', 3)
       .gap(3).e('balik', 1)
       .g(12, 6).cp(1).e('boga', 9).e('pit', 5).p(4, 3, 4).f(4, 3, 'nar', 4).z(11, 'kaya', 'mantar baklava+baklava but')
       .g(10, 6).kapi(4, 'b').f(1, 1, 'balik', 2).e('asirgan', 6).z(8, 'cali', 'nar bal')
       .g(4, 8).g(3, 10).f(0, 1, 'bugday', 3)
-      .gap(4).arc(0, 0, 4, 'balik')
+      .gap(4).p(1, -1, 2).arc(0, 0, 4, 'balik')
       .g(8, 7).e('dik', 3).br(5, 0, 3, 1, 'bal').sun(6, 3.5)
       .g(14, 5).e('paytak', 4).e('uc', 6, 3).z(7, 'kutuk', 'simit+simit but').end(11)
       .oda(5, b => b.roof(3).g(8, 5).kapi(2, 'a').f(4, 1, 'balik', 3)
@@ -207,7 +204,7 @@
       .b(5).roof(4).g(12, 4).tip(1, 'icicle').ic(5).ic(8).e('paytak', 9).f(3, 1, 'mantar', 3)
       .roof(3).g(6, 6).ic(3).e('orumcek', 5, 5.2).f(1, 1, 'balik', 3)
       .roof(4).gap(3).arc(-1, 1, 5)
-      .g(10, 5).e('dik', 5).ic(3).ic(7).p(4, 3, 3).f(4, 3, 'nar', 3).resim(5, 3).p(7, 6, 2).o(7.5, 6, 'can').z(9, 'kutuk', 'cay+cay but')
+      .g(10, 5).e('dik', 5).ic(3).ic(7).p(4, 3, 3).f(4, 3, 'nar', 3).p(7, 6, 2).o(7.5, 6, 'can').z(9, 'kutuk', 'cay+cay but')
       .gap(6).cp(-1).mv(0, 0, 2, 1, 0, 3.4).mv(4, 0, 2, 0, 1.2, 3).f(2, 2, 'balik', 2)
       .roof(3).g(12, 5).e('tuk', 9).e('uc', 4, 3).ic(6).f(2, 1, 'mantar', 3).hid(11, 2).z(3, 'gizli', 'baklava+baklava', 1)
       .g(10, 5).kapi(4, 'a', 0, 'simit karpuz+karpuz').f(7, 1, 'balik', 2)
@@ -249,7 +246,7 @@
       .b(6).g(6, 5).sp(3).box(6, 7, 3).f(6, 7, 'bal', 3).f(1, 1, 'mantar', 2)
       .gap(4).p(1, 1, 2).p(1, 7, 2).f(1, 7, 'baklava', 2).f(1, 1, 'balik', 2).e('balik', 0).e('balik', 3)
       .g(8, 5).p(0, 8, 5).kapi(2, 'c', 8).z(5, 'agac', 'karpuz yumurta+nar karpuz').f(1, 1, 'nar', 3)
-      .roof(3).g(12, 5).e('pit', 3).e('korbocek', 5).e('pit', 7).e('uc', 9, 3).gy(10, .2).p(4, 3, 4).f(4, 3, 'bugday', 4).resim(5, 3)
+      .roof(3).g(12, 5).e('pit', 3).e('korbocek', 5).e('pit', 7).e('uc', 9, 3).gy(10, .2).p(4, 3, 4).f(4, 3, 'bugday', 4)
       .roof(0).g(3, 7).gap(3).g(3, 8).gap(3).f(1, 2, 'nar').g(3, 9).f(1, 1, 'nar')
       .gap(4).cr(1, -1, 2).f(1, 1, 'mantar', 2)
       .g(10, 6).cp(1).e('boga', 7).e('tuk', 9).hid(4, 2).f(3, 1, 'balik', 3).z(2, 'kaya', 'mantar baklava+baklava but')
@@ -279,7 +276,7 @@
       .roof(0).g(8, 5).cp(1).br(4, 0, 2, 3, 'nar').e('korbocek', 6).f(2, 1, 'mantar')
       .gap(8).cr(0, 0, 2).cr(3, 1, 2).cr(6, 2, 2).arc(0, 2, 8)
       .g(8, 7).e('uc', 5, 3).e('dik', 6).o(4, 3, 'tuy').f(2, 1, 'bugday', 3)
-      .g(22, 4).sp(4).box(6, 6, 4).f(6, 6, 'bal', 4).p(12, 7, 3).f(12, 7, 'simit', 3).resim(13, 7).p(17, 7, 4).z(18, 'kutuk', 'cay baklava+baklava but', 7).e('pit', 3).e('boga', 13).e('uc', 17, 3).z(10, 'agac', 'karpuz nar+nar karpuz').f(14, 1, 'bugday', 4)
+      .g(22, 4).sp(4).box(6, 6, 4).f(6, 6, 'bal', 4).p(12, 7, 3).f(12, 7, 'simit', 3).p(17, 7, 4).z(18, 'kutuk', 'cay baklava+baklava but', 7).e('pit', 3).e('boga', 13).e('uc', 17, 3).z(10, 'agac', 'karpuz nar+nar karpuz').f(14, 1, 'bugday', 4)
       .g(4, 6).gap(5).mv(0, 0, 2, 1.5, 0, 2.6).e('balik', 2).f(1, 2, 'nar', 3)
       .g(12, 6).cp(1).e('pit', 4).e('korbocek', 6).e('dik', 8).e('tuk', 11).o(3, 1, 'torba').gy(9, .4).p(3, 3, 6).f(3, 3, 'mantar', 6)
       .g(9, 6).e('asirgan', 6).kapi(4, 'b').z(7, 'gizli', 'simit+cay+simit', 1).f(1, 1, 'nar', 2)
@@ -411,7 +408,6 @@
 
   // Zemin karo değil, 8 birimlik hücrelerden oluşan bir yükseklik eğrisidir (her hücrenin sol ve sağ yüksekliği ayrı: uçurumlar keskin kalır).
   // Gonca'nın siparişi: bölüm → [ne, kaç]. Çoğu saklı yerlerden çıkar, ama hiçbiri hepsini istemez (tools/siparis testi: olanın en çok %60'ı)
-  G.SIPARIS = { 0: ['peynir', 8], 1: ['karpuz', 8], 2: ['dondurma', 8], 4: ['balik', 9], 5: ['cay', 7], 7: ['taco', 8], 8: ['ayran', 9] };
   // mağara resimleri: bölüm → Gonca'nın açıklaması ({0} kahraman, {1} bekleyen). Yedisi kayalardan, dördü canavarlardan ve şölenden, biri kayaktan. Taşpolis'inkiler (kartpostallar) taspolis.js içinde
   G.KART = { 0: '{0} bir günde bütün bu narları yemiş. Çekirdekleri ayrıca saymış.', 1: 'Boynuzlu koşuyor, {0} kaçıyor. Kendisi tersini anlatıyor.', 2: 'Derin Orman. {0} kaybolmuş, kaybolduğu yeri doğru çizmiş.', 3: 'Gurgur bu kadar büyük değildi. {0} çizerken hâlâ korkuyormuş.', 4: 'Paytak kayıyor, {0} da kayıyor. İkisi de isteyerek değil.', 5: '{0} buzu yalamış. Resmi, dili çözülene kadar çizmiş.', 6: 'Buzdiş kartopu atıyor. Hiçbirini tutamadı, ama öyle çizmemiş.', 7: '{0} beşe kadar saymış, gerisini nokta yapmış.', 8: 'Kor Nehri. Etler kendi kendine pişiyor, {0} sevinçten uçuyor.', 9: 'Közkanat kazanı kaçırıyor. Kazan boştu, {0} yine de ağladı.', 10: 'Kazanla dağdan indik. Ben frene basıyordum, fren yoktu.', 11: 'Büyük Şölen. Herkes duvara elini bastı, dede ayağını bastı.' };
   G.ZH = { cop: 108, posta: 124, otomat: 176, simit: 152, koli: 132, bavul: 150, sebil: 178, foto: 124, cuval: 126, kasa: 110, kasa2: 110, kum: 132, palmiye: 250, kulube: 218, masa: 114, dolap: 204, camasir: 122, atm: 200, kapsul: 106, uydu: 126, mantaru: 114, kristalz: 114, tencerez: 100, kavanozz: 110, yumurtau: 94, robotz: 138, otomatu: 176, konteyner: 84 }; // şehir zulalarının boyu
@@ -466,7 +462,7 @@
       const son = z.yem[z.yem.length - 1], tek = son.length === 1 && son[0] === 'but', kat = q => q in KATI ? (KATI[q] ? yemek(KATI[q], ++n * 7 + j) : yemek(0, ++n * 7 + j)) : q; if (tek) z.yem.pop();
       z.yem = z.yem.map(y => y.map(kat)); z.yem.push([yemek(1, j * 5 + 1), yemek(0, j * 5 + 2), yemek(j & 1, j * 5 + 3)]); if ((z.tip === 'kafa' || z.tip === 'kaya') && !giz.has(j)) z.yem.push([D()]); else if (tek) z.yem.push([Q.sezon ? D() : 'but']);
     });
-    if (b.kot) { for (const z of b.zulas) z.yem = [z.yem.flat().filter(k => !k.startsWith('dev'))]; b.foods.push(...b.oduller); return; } // kayarken bir kez vurulur, hepsi birden çıkar
+    if (b.kot) { for (const z of b.zulas) z.yem = [z.yem.flat().filter(k => !k.startsWith('dev'))]; b.foods.push(...b.oduller); if (!(G.EKSTRA[i] || {}).zor) seyrelt(b, b.ents.length); return; } // kayarken bir kez vurulur, hepsi birden çıkar
     if (b.boss || b.kiler) return;
     // boş düzlüklere vurulacak yeni şeyler. Listenin sonuna eklenir: eski yarım kayıtların sırası bozulmaz
     const T_ = x => x / T - .5, dolu = [...b.springs, ...b.cps, ...b.geysers, ...b.kapilar, ...b.zulas, ...b.ents.filter(e => e.type === 'tuk')].map(o => T_(o.x)); if (b.goal) for (const d of [-2, 0, 2, 4]) dolu.push(T_((b.gecit || b.goal).x) + d); if (b.sonyol) for (let x = b.sonyol[0]; x < b.sonyol[1]; x++) dolu.push(x); for (const o of b.dekor) for (let q = 0; q < o.w; q++) dolu.push(o.x0 + q); for (const o of b.bantlar) for (let x = o.x0; x < o.x1; x += T) dolu.push(x / T); for (const o of b.cracks) dolu.push(o.x);
@@ -474,11 +470,10 @@
       if (x - sonx < 7 || !c[x] || [-2, -1, 1, 2].some(d => c[x + d] !== c[x]) || dolu.some(q => Math.abs(q - x) < 3) || (b.ceil[x] && 16 - c[x] - b.ceil[x] < 5)) continue;
       if (b.one.some(o => x > o.x - 2 && x < o.x + o.w + 1 && 16 - c[x] - o.y < 4 && 16 - c[x] - o.y > 0) || b.boxes.some(o => x > o.x - 2 && x < o.x + o.w + 1 && 16 - c[x] - o.y - o.th < 3) || b.odalar.some(o => o.x0 && Math.abs(x - o.x0) < 3)) continue;
       const Y = YERI[b.tur((x + .5) * T)], tip = Y[j % Y.length], z = { x: (x + .5) * T, y: (H - c[x]) * T, up: 0, tip, yem: EKZULA[tip].map((q, a) => q.split('+').map((k, e) => k in { K: 1, M: 1, B: 1 } ? yemek('KMB'.indexOf(k), x * 3 + a * 5 + e) : k)) };
-      if (j % 6 === 1) z.odul = 'torba'; if (j % 9 === 5) { const L = b.uzay ? ['isin', 'kopukt', 'tokmak', 'yorunge', 'cekim', 'gazoz'] : Q.sezon ? ['bumer', 'yay', 'sems', 'pazi', 'biber', 'tuy'] : ['biber', 'pazi', 'tuy']; z.odul = L[((j / 9 | 0) + i) % L.length]; } b.zulas.push(z); sonx = x; j++;
+      if (j % 6 === 1) z.odul = 'torba'; if (j % 9 === 5) { const L = b.uzay ? ['isin', 'kopukt', 'tokmak', 'yorunge', 'cekim', 'gazoz'] : Q.sezon ? ['bumer', 'yay', 'sems', 'pazi', 'biber', 'tuy'] : ['biber', 'pazi', 'tuy']; z.odul = L[((j / 9 | 0) + i) % L.length]; } sonx = x; if (!z.odul && j++ % 3) continue; if (z.odul) j++; b.zulas.push(z); // dolgunun yarısı kalır (2 Ocak 2027); ödüllüler hep durur
       const tepe = z.y - ({ kup: 98, totem: 136, yuva: 76, kovan: 104 }[tip] || G.ZH[tip]) - 34; for (const f of b.foods) if (Math.abs(f.x - z.x) < T * 1.1 && f.y > tepe && f.y < z.y + T) f.y = tepe; // üstüne denk gelen yemek tepesine çıkar
     }
     if (b.ucus) b.zulas.length = 0; // uçarken kutuya vurulmaz
-    for (const z of b.kartlar) { b.zulas.push(z); if (i == 0 || i == 12 || i == 28) b.tips.push({ x: z.x, id: z.odul }); const tepe = z.y - (G.ZH[z.tip] || 84) - 34; for (const f of b.foods) if (Math.abs(f.x - z.x) < T * 1.1 && f.y > tepe && f.y < z.y) f.y = tepe; } // en sona: eski yarım kayıtların sırası bozulmaz
     for (const k of b.gizK) { b.kapilar.push({ x: k.x, y: k.y, up: k.up, ad: '?', giz: k.ad, z: b.zulas.length }); b.zulas.push({ x: k.x, y: k.y, up: k.up, tip: k.tip, yem: [k.yem.split('+')] }); for (const f of b.foods) if (Math.abs(f.x - k.x) < T * .9 && f.y > k.y - 118 && f.y < k.y) f.y = k.y - 118; }
     b.foods.push(...b.oduller); kalabalik(b, +i, T_);
   }
@@ -486,8 +481,35 @@
   const SURU = [['pit', 'kurbaga', 'pit', 'uc'], ['pit', 'dik', 'uc', 'pit'], ['kurbaga', 'pit', 'tuk', 'pit'], ['paytak', 'dik', 'uc', 'paytak'], ['orumcek', 'pit', 'dik'], ['paytak', 'orumcek', 'dik'], ['korbocek', 'pit', 'dik', 'uc'],
     ['guvercin', 'kaykay', 'guvercin', 'para'], ['fare', 'gazete', 'fare', 'bavul'], ['araba', 'kapi', 'parfum', 'araba'], ['misir', 'fatura', 'gozluk', 'para'], ['zimba', 'sandalye', 'yazici', 'zimba'], ['yengec', 'marti', 'yengec', 'sezlong'], ['kaykay', 'gazete', 'bulut', 'saat'], ['fare'], ['kedi', 'marti', 'karpuz', 'kedi'], ['para', 'atm', 'para', 'kamera'], ['fare'], ['zimba'], ['zimba'], ['marti', 'bavul', 'marti'], ['corap', 'bulut', 'corap', 'marti'],
     ['civik', 'vizviz', 'civik'], ['parlak', 'kabuklu', 'kopukcu', 'parlak'], ['kurt', 'civik', 'vizviz', 'kurt'], ['camurlu', 'kurtk', 'camurlu', 'vizviz'], ['parlak', 'civik', 'camurlu', 'parlak'], ['vizviz2', 'kopukcu', 'civik', 'vizviz2'], ['civik'], ['parlak'], ['kabuklu2', 'kopukcu', 'kabuklu2', 'civik'], ['parlak', 'kabuklu', 'camurlu2', 'parlak'], ['vizviz'], ['camurlu']], UCAR = { uc: 1, vizviz: 1, vizviz2: 1, guvercin: 1, gazete: 1, fatura: 1, marti: 1, bulut: 1 }, KASK = { pit: 1, boga: 1, kurbaga: 1, tuk: 1, paytak: 1, fare: 1, kedi: 1, kaykay: 1, para: 1, zimba: 1, sandalye: 1, yengec: 1, atm: 1, yazici: 1 };
+  // Hayvan sayısı %35 iner (2 Ocak 2027). En sıkışık yerden başlar, önce dolgudan alır (n0 ve sonrası).
+  // İpucunun anlattığı hayvan ve bölümde tek olan tür kalır
+  const AZ = .65, OGRETEN = { hit: 1, bounce: 1, spike: 1, seed: 1, boga: 1, raptor: 1, kask: 1, karpuz: 1, kamera: 1, parlak: 1, kabuklu: 1, kurt: 1, kopukcu: 1, vizbin: 1, vurkay: 1 };
+  function seyrelt(b, n0) {
+    const E = b.ents, hedef = Math.round(E.length * AZ), tut = new Set(), dolgu = new Set(E.slice(n0)); for (const t of b.tips) if (OGRETEN[t.id]) { const e = E.filter(e => e.x > t.x - T && e.x < t.x + 14 * T && !dolgu.has(e)).sort((p, q) => p.x - q.x)[0]; if (e) tut.add(e); }
+    const cik = []; while (E.length > hedef) {
+      const say = {}; for (const e of E) say[e.type] = (say[e.type] || 0) + 1; let en = -1, ep = 1e9;
+      for (const sert of [1, 0]) { E.forEach((e, k) => { if (tut.has(e) || sert && say[e.type] < 2) return; let d = 30 * T; for (const q of E) if (q !== e) d = Math.min(d, Math.abs(q.x - e.x)); d += dolgu.has(e) ? 0 : 4 * T; if (d < ep) { ep = d; en = k; } }); if (en >= 0) break; }
+      if (en < 0) break; cik.push(...E.splice(en, 1));
+    }
+    // seyrek kalan bölümlere (100 karoda 7'den az) azaltırken çıkanlardan en çok 4'ü, ötekilerde yalnız 20 karodan uzun boş yollara geri gelir (2 Ocak 2027)
+    const son = b.goal ? ((b.gecit || b.goal).x / T) - 8 : 0, az = E.length / son < .07; for (let n = 0; n < 4 && !b.kot; n++) {
+      const X = [14, ...E.map(e => e.x / T).filter(x => x > 14 && x < son).sort((p, q) => p - q), son]; let iy = null, im = az ? 4.9 : 7.5; // im: en yakın komşuya en az uzaklık
+      for (const e of cik) { const x = e.x / T; if (x < 17 || x > son) continue; let m = 99, sol = 0, sag = 0; for (const q of X) { m = Math.min(m, Math.abs(q - x)); if (q <= x) sol = q; else if (!sag) sag = q; } if (sag - sol > (az ? 11 : 20) && m > im) { im = m; iy = e; } }
+      if (!iy) break; cik.splice(cik.indexOf(iy), 1); E.push(iy);
+    }
+    kenardanCek(b);
+  }
+  // hayvan atlanacak kenarın dibinde ya da daracık adada başlamaz: en yakın geniş düzlüğe, uçurumdan ve duvardan 3 karo içeri alınır
+  function kenardanCek(b) {
+    const c = b.cols, kot = x => (H - c[x]) * T, dik = (p, q) => !c[q] || Math.abs(c[q] - c[p]) > 1, iyi = x => { // en az 5 karoluk düzlük, kenardan içeride
+      if (!c[x]) return false; let a = x, z = x; while (c[a - 1] === c[x]) a--; while (c[z + 1] === c[x]) z++; const w = z - a + 1, m = Math.min(3, (w - 1) >> 1); return w > 4 && x - a >= (dik(a, a - 1) ? m : 0) && z - x >= (dik(z, z + 1) ? m : 0); };
+    const DF = G.DEF || {}; for (const e of b.ents) {
+      const d = DF[e.type], x = Math.floor(e.x / T); if (!d || d.fly || e.tav || !c[x] || Math.abs(e.y - kot(x)) > 4 || iyi(x)) continue; const oda = b.oda_(e.x), yan = (k, L, n) => L.some(o => Math.abs(o.x / T - .5 - k) < n);
+      for (const sert of [1, 0]) { const yer = [...Array(27).keys()].map(k => x - 13 + k).filter(k => k > 13 && iyi(k) && b.oda_((k + .5) * T) === oda && !(b.ceil[k] && H - c[k] - b.ceil[k] < 4) && !yan(k, b.ents.filter(q => q !== e && !(DF[q.type] || {}).fly), 1.5) && !yan(k, b.springs, 2) && !(sert && (yan(k, [...b.geysers, ...b.cps, ...b.kapilar], 2) || !d.v && yan(k, b.zulas, 1.6) || b.cracks.some(o => Math.abs(o.x - k) < 2)))).sort((p, q) => Math.abs(p - x) - Math.abs(q - x))[0]; if (yer != null) { e.x = (yer + .5) * T; e.y = kot(yer); break; } }
+    }
+  }
   function kalabalik(b, i, T_) {
-    const c = b.cols, z = G.zorluk(i), ara = 6.5 - z * 1.6, sakin = [...b.cps, ...b.kapilar].map(o => [T_(o.x), 3.5]).concat([...b.springs, ...b.geysers].map(o => [T_(o.x), 2]), b.cracks.map(o => [o.x, 2]), b.goal ? [[T_((b.gecit || b.goal).x), 8]] : [], b.sonyol ? [[b.sonyol[0] + 6, 9]] : []), var_ = b.ents.filter(e => e.type !== 'balik').map(e => T_(e.x)); let n = 0;
+    const c = b.cols, z = isNaN(i) ? b.zorE : G.zorluk(i), n0 = b.ents.length, ara = 6.5 - z * 1.6, sakin = [...b.cps, ...b.kapilar].map(o => [T_(o.x), 3.5]).concat([...b.springs, ...b.geysers].map(o => [T_(o.x), 2]), b.cracks.map(o => [o.x, 2]), b.goal ? [[T_((b.gecit || b.goal).x), 8]] : [], b.sonyol ? [[b.sonyol[0] + 6, 9]] : []), var_ = b.ents.filter(e => e.type !== 'balik').map(e => T_(e.x)); let n = 0;
     for (let x = 17; x < c.length - 4; x++) {
       if (!c[x] || [-1, 1].some(d => c[x + d] !== c[x]) || var_.some(q => Math.abs(q - x) < ara) || sakin.some(([q, r]) => Math.abs(q - x) < r) || b.odalar.some(o => o.x0 && Math.abs(x - o.x0) < 7)) continue;
       const S = SURU[b.tur((x + .5) * T)]; let t = S[n % S.length]; const bos = b.ceil[x] ? 16 - c[x] - b.ceil[x] : 12, ust = b.one.some(o => x >= o.x - 1 && x <= o.x + o.w && o.y < 16 - c[x]) || b.boxes.some(o => x >= o.x - 1 && x <= o.x + o.w);
@@ -495,10 +517,10 @@
       if (tav) { b.ents.push({ type: t, x: (x + .5) * T, y: b.ceil[x] * T + 76, tav: 1 }); var_.push(x); n++; continue; }
       b.ents.push({ type: t, x: (x + .5) * T, y: (H - c[x] - (t === 'bulut' ? 5 : UCAR[t] ? 3 : t === 'orumcek' || t === 'kamera' ? bos - 1.8 : 0)) * T }); var_.push(x); n++;
     }
-    b.ents.forEach((e, k) => { if (KASK[e.type] && T_(e.x) > (i ? 20 : 110) && rnd(k * 5.1 + i * 3.3) < .16 + z * .3) e.kas = 1; });
+    seyrelt(b, n0); b.ents.forEach((e, k) => { if (KASK[e.type] && T_(e.x) > (i ? 20 : 110) && rnd(k * 5.1 + i * 3.3) < .16 + z * .3) e.kas = 1; });
   }
   G.buildStage = function (i) {
-    const s = G.bolum(i) || G.SAHNE[i], b = new Builder(s.theme); b.sahne = !G.bolum(i); s.make(b); if (b.odalar.length) { b.c = 0; b._push(2, 30); } b.ana = b.ana || b.cols.length; b.odalar.unshift(b.sinir ? { x0: b.sinir[0], x1: b.sinir[1] } : { x0: 0, x1: b.ana });
+    const s = G.bolum(i) || G.SAHNE[i], b = new Builder(s.theme); b.zorE = s.zor || 0; b.sahne = !G.bolum(i); s.make(b); if (b.odalar.length) { b.c = 0; b._push(2, 30); } b.ana = b.ana || b.cols.length; b.odalar.unshift(b.sinir ? { x0: b.sinir[0], x1: b.sinir[1] } : { x0: 0, x1: b.ana });
     b.tur = x => { x /= T; let k = b.bolgeler[0][1]; for (const z of b.bolgeler) if (z[0] <= x) k = z[1]; return k; }; b.oda_ = x => b.odalar.find(o => x < (o.x1 + 1) * T) || b.odalar[0];
     b.uzay = b.bolgeler.some(z => z[1] > 21); sofrayiKur(b, i); const W = b.cols.length, grid = new Uint8Array(W * H);
     for (let x = 0; x < W; x++) {

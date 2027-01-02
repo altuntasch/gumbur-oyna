@@ -23,18 +23,18 @@
   M.hazir = (k, l) => gerek(l).ad.every(n => paket[k] && paket[k][n] && paket[k][n].tam);
   // bölümün görselleri; ilerleme 0-1 ile bildirilir. İnmeyen görsel bir dahaki istekte yeniden denenir
   M.yukle = (k, l, il) => {
-    const p = paket[k] = paket[k] || {}, oz = l === 'destek', ad = l === 'iki' ? ikiAd() : l === 'yemek' ? ['ort', 'uzay'] : l === 'sopalar' ? ['ort', 'sopa', 'ozel', 'giysi', 'gonca'] : l && !oz ? gerek(l).ad : ['ort', 'sopa', 'giysi', ...Object.keys(GY.a).filter(i => oz || i < 6).map(i => 'a' + i), ...Object.keys(GY.p).filter(i => oz || i < 8 || i > 13 && i < 16 || i > 15).map(i => 'p' + i), 'ozel', 'dost', 'uzgiy', 'uzbas']; let n = 0; // bölüm verilmezse bütün dolap, 'destek': setler de
-    return Promise.all(ad.map(a => { const v = p[a] || (p[a] = (() => { const im = new Image(), o = { im, tam: false }; o.s = new Promise((ok, no) => { im.onload = () => { o.tam = true; ok(); }; im.onerror = () => { delete p[a]; no(new Error(a)); }; }); im.src = `assets/tema/${k}/${a}.webp`; return o; })()); return v.s.then(() => { n++; il && il(n / ad.length); }); }));
+    const p = paket[k] = paket[k] || {}, oz = l === 'destek', ad = Array.isArray(l) ? l : l === 'iki' ? ikiAd() : l === 'yemek' ? ['ort', 'uzay'] : l === 'sopalar' ? ['ort', 'sopa', 'ozel', 'giysi', 'gonca'] : l && !oz ? gerek(l).ad : ['ort', 'sopa', 'giysi', ...Object.keys(GY.a).filter(i => oz || i < 6).map(i => 'a' + i), ...Object.keys(GY.p).filter(i => oz || i < 8 || i > 13 && i < 16 || i > 15).map(i => 'p' + i), 'ozel', 'dost', 'uzgiy', 'uzbas']; let n = 0; // bölüm verilmezse bütün dolap, 'destek': setler de
+    return Promise.all(ad.map(a => { const v = p[a] || (p[a] = (() => { const im = new Image(), o = { im, tam: false }; o.s = new Promise((ok, no) => { im.onload = () => { const b = () => { o.tam = true; ok(); }; if (self.createImageBitmap) createImageBitmap(im).then(q => { if (p[a] !== o) return q.close(); o.im = q; b(); }, b); else b(); }; /* açılmış resim saklanır: ilk çizimde takılmaz */ im.onerror = () => { delete p[a]; no(new Error(a)); }; }); im.src = `assets/tema/${k}/${a}.webp`; return o; })()); return v.s.then(() => { n++; il && il(n / ad.length); }); }));
   };
   // bellek: verilen bölümlerin dışında kalan resimler bırakılır, gerekirse yeniden iner. Telefonda bütün bölümler birden 160 MB tutuyordu
   M.bosalt = (k, ...l) => {
     const tut = new Set(['ort', 'sopa', 'giysi', 'cocuk', 'dost', ...l.filter(Boolean).flatMap(q => gerek(q).ad)]);
-    for (const t in paket) for (const a in paket[t]) { const o = paket[t][a]; if (o.tam && !(t === k && tut.has(a))) { o.im.onload = o.im.onerror = null; o.im.src = ''; delete paket[t][a]; } }
+    for (const t in paket) for (const a in paket[t]) { const o = paket[t][a]; if (o.tam && !(t === k && tut.has(a))) { if (o.im.close) o.im.close(); else { o.im.onload = o.im.onerror = null; o.im.src = ''; } delete paket[t][a]; } }
     for (const a in DK) if (!(a.startsWith(k) && tut.has('doku' + a.slice(k.length)))) delete DK[a];
   };
-  M.bellek = () => { let n = 0; for (const t in paket) for (const a in paket[t]) { const i = paket[t][a].im; n += i.naturalWidth * i.naturalHeight * 4; } return n / 1e6; };
+  M.bellek = () => { let n = 0; for (const t in paket) for (const a in paket[t]) { const i = paket[t][a].im; n += i.width * i.height * 4; } return n / 1e6; };
   // çizime başlamadan: bölümü ve görünümü seç, paleti kur
-  M.sec = (k, l) => { if (cur === k && L === l) return; cur = k; if (L !== l || parcaK !== k) { parca.clear(); parcaK = k; } L = l; const t = gerek(l).t, a = k + t + (sehirli(l, t) ? l.idx : ''); if (a !== anahtar) { anahtar = a; const P = V.palet[k]; G.Piksel.palet([...P.ort, ...(sehirli(l, t) ? gerek(l).ad.flatMap(n => (P.at || {})[n] || []) : []), ...t.flatMap(z => P.k[z])]); } for (const z of t) doku(z); };
+  M.sec = (k, l) => { if (cur === k && L === l) return; cur = k; if (L !== l || parcaK !== k) { parca.clear(); yarim.clear(); parcaK = k; } L = l; const t = gerek(l).t, a = k + t + (sehirli(l, t) ? l.idx : ''); if (a !== anahtar) { anahtar = a; const P = V.palet[k]; G.Piksel.palet([...P.ort, ...(sehirli(l, t) ? gerek(l).ad.flatMap(n => (P.at || {})[n] || []) : []), ...t.flatMap(z => P.k[z])]); } for (const z of t) doku(z); };
   const im = n => paket[cur][n].im;
   // şehirde her bölgenin aynı işi gören kendi eşyası: yay, tavandan düşen, kapı…
   const UZK = V.kare.uzay, SK = V.kare.sehir || {}, ES = { baca: 'mazgal', sarkit: 'tavanl', davul: { 8: 'musluk', 9: 'puf', 11: 'koltuk', 12: 'topd', 14: 'topd', 15: 'puf', 16: 'dkoltuk', _: 'musluk' }, catlak: 'kasa2', magara: { 9: 'kapia', 11: 'kapia', 12: 'kapiarka', 15: 'kapidep', 16: 'kapikasa', _: 'kapim' }, dikili: 'lamba' }; ES.magarai = ES.magara; const esad = (z, ad) => { const q = ES[ad]; return !q ? ad : typeof q === 'string' ? q : q[z] || q._; };
@@ -75,18 +75,19 @@
 
   // ───────── zemin: 4 karoluk parçalar bölüm verisinden kurulur ─────────
   const PW = 128, PH = 900, YB = -424, parca = new Map(), DK = {}; let parcaK = '';
-  const renk = (h, k = 1) => { const q = i => Math.min(255, Math.round(parseInt(h.slice(i, i + 2), 16) * k)); return (0xff000000 | q(5) << 16 | q(3) << 8 | q(1)) >>> 0; }, KO = renk('#2a140e');
+  const RB = {}, renk = (h, k = 1) => { const q = RB[h] || (RB[h] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16))), r = Math.round(q[0] * k), g = Math.round(q[1] * k), b = Math.round(q[2] * k); return (0xff000000 | (b > 255 ? 255 : b) << 16 | (g > 255 ? 255 : g) << 8 | (r > 255 ? 255 : r)) >>> 0; }, KO = renk('#2a140e');
   function doku(z) { const a = cur + z; if (DK[a]) return DK[a]; const v = document.createElement('canvas'); v.width = 1024; v.height = 256; const c = v.getContext('2d', { willReadFrequently: true }); c.drawImage(im('doku' + z), 0, 0); return DK[a] = new Uint32Array(c.getImageData(0, 0, 1024, 256).data.buffer); }
   const sivri = x => { let e = 0; for (const h of [Math.floor(x / 24), Math.floor(x / 24) - 1]) { const r = rnd(h * 3.3); if (r < .6) e = Math.max(e, 6 + r * 20 - Math.abs(x - (h * 24 + 12 + rnd(h) * 10)) * 2.1); } return Math.round(e + 1.5 + 1.5 * Math.sin(x * .4)); }; // tavandan sarkan taş dişler
   const DOGAL = { 21: 1, 22: 1, 24: 1, 25: 1, 27: 1, 28: 1, 30: 1, 33: 1 }; // toprağı doğal olan yeni bölgeler: örtüsü, kayası yuvarlak
-  function kur(n) {
+  // parça dilim dilim kurulur: her yield'de durabilir, yaklaşan parça yürürken birkaç kareye yayılır
+  function* kur(n) {
     const X0 = n * PW, B = new Uint32Array(PW * PH), Z = V.zr, bo = cur === 'boyali', K = 14, tp = new Int32Array(PW + 2 * K), ce = new Int32Array(PW + 2 * K), kz = new Uint8Array(PW + 2 * K), liq = Math.round((G.LIQ - YB) / 2);
     for (let i = 0; i < tp.length; i++) { const x = X0 + i - K, k = x >> 5, y = k < 0 || k >= L.W ? -9e3 : L.gy(x * 2 + 1); tp[i] = y > 8e3 ? 9999 : Math.round((y - YB) / 2); ce[i] = k >= 0 && k < L.W && L.ceil[k] ? (L.ceil[k] * T - YB) / 2 + (L.tur(x * 2 + 1) > 6 && !DOGAL[L.tur(x * 2 + 1)] ? 3 : sivri(x)) : 0; kz[i] = L.tur(x * 2 + 1); }
     const set = (x, y, v) => { x -= X0; if (x >= 0 && x < PW && y >= 0 && y < PH) B[y * PW + x] = v; }, bos = (x, y) => { x -= X0; return x < 0 || x >= PW || y < 0 || !B[y * PW + x]; };
     // katman derinliği yumuşatılmış yüzeye göre: basamaklarda dikey dikiş kalmasın
     const yum = x => { let s = 0, n = 0; for (let d = -84; d <= 84; d += 12) { const k = (x + d) >> 5, y = k < 0 || k >= L.W ? 9e9 : L.gy((x + d) * 2 + 1); if (y < 8e3) { const w = 90 - Math.abs(d); s += w * y; n += w; } } return n ? Math.round((s / n - YB) / 2) : 0; };
     for (let i = 0; i < PW; i++) {
-      const x = X0 + i, t = tp[i + K], cu = t === 9999, e = ce[i + K], dr = cu ? 0 : yum(x), ed = kz[Math.max(0, i + K - 14)] !== kz[Math.min(kz.length - 1, i + K + 14)], j = 8 * Math.sin(x * .11) + 6 * Math.sin(x * .037 + 1), z0 = kz[i + K]; let D = doku(z0);
+      if (i % 16 === 15) yield; const x = X0 + i, t = tp[i + K], cu = t === 9999, e = ce[i + K], dr = cu ? 0 : yum(x), ed = kz[Math.max(0, i + K - 14)] !== kz[Math.min(kz.length - 1, i + K + 14)], j = 8 * Math.sin(x * .11) + 6 * Math.sin(x * .037 + 1), z0 = kz[i + K]; let D = doku(z0);
       const tex = (y, d) => { if (ed) D = doku(kz[cl(Math.round(i + K + 9 * Math.sin(y * .11) + 4 * Math.sin(y * .31)), 0, kz.length - 1)]); const q = (y & 255) << 10; return D[d < 92 + j ? q | (x & 511) : d < 170 + j ? q | 512 | (x & 255) : q | 768 | (x & 255)]; };
       for (let y = 0; y < e; y++) B[y * PW + i] = tex(y, e - y);
       if (e) { const q = Z[z0]; for (let y = Math.max(0, e - 5); y < e; y++) B[y * PW + i] = renk(y > e - 3 ? q.td : q.tk, .9); set(x, e, KO); }
@@ -104,24 +105,25 @@
     const cim = (x, t, z, dl) => { if (x < X0 - 1 || x > X0 + PW) return; if (z > 6 && z !== 12 && z !== 14 && !DOGAL[z]) return kaldirim(x, t, z, dl); const q = Z[z], u = Math.sin(x * 1.7) * .5 + Math.sin(x * .61 + 1) * .5; let h = 8 + Math.round(2.6 * Math.sin(x * .55) + 2 * u); if (dl) h = Math.min(h, dl); const yk = Math.max(0, Math.round(2.2 * Math.sin(x * .9) * Math.sin(x * .37) + 1.2 * u)), f = bo ? .84 + .3 * rnd(x * .7) : 1;
       for (let y = t - yk; y < t + h; y++) set(x, y, y < t + 2 ? renk(q.ota, bo ? .9 + f * .1 : 1) : y >= t + h - 2 ? renk(q.otk) : renk(q.ot, f)); set(x, t + h, renk(q.tk)); if (bos(x, t - yk - 1)) set(x, t - yk - 1, KO);
       if (!dl && (z < 7 || z === 22) && rnd(x * 5.1 + 2) < .022) { const hh = t - yk - 5, r = renk(q.cic[Math.floor(rnd(x) * 3)]); for (let y = hh; y < t - yk; y++) set(x, y, renk(q.otk)); for (const [a, b] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) set(x + a, hh + b, r); set(x, hh, renk('#ffb01e')); } };
-    for (let i = K - 2; i < PW + K + 2; i++) if (tp[i] < 9999 && tp[i] > ce[i] + 2) cim(X0 + i - K, tp[i], kz[i]);
+    yield; for (let i = K - 2; i < PW + K + 2; i++) if (tp[i] < 9999 && tp[i] > ce[i] + 2) cim(X0 + i - K, tp[i], kz[i]);
     // tek yönlü basamaklar kazık üstünde ya da asılı, kaya adaları havada durur
     const ust = x => { const i = x - X0 + K; return i >= 0 && i < tp.length ? [tp[i], ce[i]] : (y => [y > 8e3 ? 9999 : Math.round((y - YB) / 2), L.ceil[x >> 5] ? (L.ceil[x >> 5] * T - YB) / 2 : 0])(L.gy(x * 2 + 1)); };
-    for (const o of L.one) { if (o.dek) continue; const x0 = o.x * 32, x1 = x0 + o.w * 32, t = Math.round((o.y * T - YB) / 2); if (x1 < X0 - 4 || x0 > X0 + PW + 4) continue; const z = L.tur((x0 + x1)), W = V.ag[z], C = W.slice(0, 3).map(q => renk(q)), P = x1 - x0 > 40 ? [x0 + 8, x1 - 13] : [(x0 + x1 >> 1) - 3], alt = Math.min(...P.map(p => Math.min(ust(p + 2)[0], liq + 40)));
+    yield; for (const o of L.one) { if (o.dek) continue; const x0 = o.x * 32, x1 = x0 + o.w * 32, t = Math.round((o.y * T - YB) / 2); if (x1 < X0 - 4 || x0 > X0 + PW + 4) continue; const z = L.tur((x0 + x1)), W = V.ag[z], C = W.slice(0, 3).map(q => renk(q)), P = x1 - x0 > 40 ? [x0 + 8, x1 - 13] : [(x0 + x1 >> 1) - 3], alt = Math.min(...P.map(p => Math.min(ust(p + 2)[0], liq + 40)));
       for (const p of P) { const [g, e] = ust(p + 2), son = Math.min(g, liq + 6) + 2; if (alt - t > 170) { for (let y = Math.max(0, e); y < t; y++) for (let k = 0; k < 4; k++) set(p + k + (y % 9 < 4 ? 0 : 1), y, k === 0 || k === 3 ? KO : renk('#c79a5c', y % 9 === 0 ? .6 : 1)); }
         else for (let y = t + 11; y < Math.max(son, t + 13); y++) for (let k = -1; k < 6; k++) set(p + k, y, k < 0 || k > 4 ? KO : (y - t) % 17 === 14 ? renk(W[2], .8) : renk(W[k === 0 ? 1 : k > 2 ? 2 : 0], .82)); }
       for (let x = x0 - 1; x <= x1; x++) for (let y = t; y <= t + 13; y++) { const ke = x < x0 || x === x1; if (y === t + 13 && (ke || x === x0 || x === x1 - 1)) continue; set(x, y, ke || y === t + 13 ? KO : y >= t + 10 ? C[2] : (x - x0) % 16 === 0 && x > x0 && y > t + 6 ? renk(W[2], .8) : x === x0 ? C[1] : bo ? renk(W[0], .88 + .24 * rnd((x >> 2) + y * 7)) : C[0]); }
       for (let x = x0 - 1; x <= x1; x++) cim(x, t, z, 6); }
-    for (const o of L.boxes) { const x0 = o.x * 32, x1 = x0 + o.w * 32, t = Math.round((o.y * T - YB) / 2), th = o.th * 32; if (x1 < X0 - 4 || x0 > X0 + PW + 4) continue; const z = L.tur(x0 + x1), W = V.ta[z], D = doku(z);
+    yield; for (const o of L.boxes) { const x0 = o.x * 32, x1 = x0 + o.w * 32, t = Math.round((o.y * T - YB) / 2), th = o.th * 32; if (x1 < X0 - 4 || x0 > X0 + PW + 4) continue; const z = L.tur(x0 + x1), W = V.ta[z], D = doku(z);
       for (let x = x0 - 1; x <= x1; x++) { const ke = x < x0 || x === x1, u = (x - x0) / (x1 - x0) * 2 - 1, h = th + (z > 6 && !DOGAL[z] ? 0 : ke ? -4 : Math.round((1 - u * u) * 16 + 4 * Math.sin(x * .3) + 2 * Math.sin(x * .9))); for (let y = t; y <= t + h; y++) set(x, y, ke || y === t + h ? KO : y > t + h - 5 ? renk(W[2]) : x < x0 + 3 ? renk(W[1]) : x > x1 - 4 ? renk(W[2]) : D[(y & 255) << 10 | (x & 511)]); }
       for (let x = x0 - 1; x <= x1; x++) cim(x, t, z); }
-    const v = document.createElement('canvas'); v.width = PW; v.height = PH; v.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(B.buffer), PW, PH), 0, 0); return v;
+    yield; const v = document.createElement('canvas'); v.width = PW; v.height = PH; v.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(B.buffer), PW, PH), 0, 0); return v;
   }
-  const al = i => { let v = parca.get(i); if (!v) { v = kur(i); parca.set(i, v); if (parca.size > 32) { const u = [...parca.keys()].sort((a, b) => Math.abs(b - i) - Math.abs(a - i))[0]; if (u !== i) parca.delete(u); } } return v; };
+  const yarim = new Map(), ilerle = (i, ms) => { let g = yarim.get(i), r; if (!g) yarim.set(i, g = kur(i)); const t = performance.now(); do { r = g.next(); } while (!r.done && performance.now() - t < ms); if (r.done) { yarim.delete(i); koyP(i, r.value); } return r.done; };
+  const koyP = (i, v) => { parca.set(i, v); if (parca.size > 32) { const u = [...parca.keys()].sort((a, b) => Math.abs(b - i) - Math.abs(a - i))[0]; if (u !== i) parca.delete(u); } return v; }, al = i => { if (!parca.has(i)) ilerle(i, 1e9); return parca.get(i); };
   M.zemin = (c, x0, x1, bot, t) => {
     const n = Math.ceil(L.W / 4), a = Math.max(0, Math.floor(x0 / (PW * U))), b = Math.min(n - 1, Math.floor(x1 / (PW * U))); let yeni = 0;
     for (let i = a; i <= b; i++) { if (!parca.has(i)) yeni = 1; c.drawImage(al(i), i * PW * U, YB, PW * U, PH * U); }
-    if (!yeni) for (const i of [b + 1, a - 1, b + 2]) if (i >= 0 && i < n && !parca.has(i)) { al(i); break; } // yaklaşan parça önceden kurulur
+    if (!yeni) for (const i of [b + 1, a - 1, b + 2, a - 2, b + 3]) if (i >= 0 && i < n && !parca.has(i)) { ilerle(i, 1.5); break; } // yaklaşan parça önceden kurulur, karede en çok 1,5 ms
   };
   M.sivi = (c, x0, x1, t) => { // suyun üstünde oynayan parıltı, lavın üstünde ışık
     const z = M.zone((x0 + x1) / 2), y = G.LIQ; if (z === 1 || z === 6) A.glow(c, (x0 + x1) / 2, y - 20, (x1 - x0) * .6, '#ff5a14', .3 + Math.sin(t * 2.1) * .06);
@@ -215,6 +217,9 @@
     const t = A.time, z = M.zone(x); c.save(); c.translate(x, y); c.rotate(a); if (L.idx === 'araba') { kare(c, z, 'd-sepet' + say(4, t * (hiz ? 2.4 : 0))); c.restore(); return; } if (L.uzay) { c.translate(0, 6); kare(c, 32, 'tavab'); c.restore(); return; } c.save(); c.beginPath(); c.rect(-90, -150, 180, 153); c.clip(); c.translate(0, 24); kare(c, z, 'kazan'); c.restore();
     for (let i = 0; i < 4; i++) { const k = (t * .9 + i / 4) % 1; A.puff(c, -20 - k * hiz * .2, -96 - k * 60, 12 + k * 22, '#f2dcb4', .4 * (1 - k)); } c.restore();
   };
+  // Hayvanlar sayfası: bölüm yüklü olmadan, istenen bölgenin çizimiyle. hayvanAd: o sezonun hayvan dosyaları
+  const SEZH = [['ort', 's0', 's1', 's2', 's3', 's4', 's5', 's6', 'solen', 'gurgur', 'buzdis', 'kozkanat'], ['ort', 's3', 'sehir', 'tren', 'kaz', 'makine', 'sunum', 'telefon', 'mudur'], ['ort', 's2', 'uzay', 'aysol', 'pehlivan', 'avci', 'zikkim']]; M.hayvanAd = z => SEZH[z];
+  M.canli = (c, z, e) => { const L0 = L, c0 = cur; L = { tur: () => z, ceil: [], cols: [], bolgeler: [[0, z]], uzay: z > 21, idx: -1 }; try { (e.hp ? D.boss : D.enemy)(c, e); } finally { L = L0; cur = c0; } };
   D.boss = (c, b) => {
     if (b.type === 'dede') return D.dede(c, b); if (G.BOYUT && G.BOYUT[b.type]) return M.uzayBoss && M.uzayBoss(c, b) || M.sehirBoss(c, b);
     const t = A.time, sr = b.open > 0 || !!b.dead, y = b.type; let f = 'sersem0';

@@ -22,7 +22,8 @@
     const p = this.p, u = this.uz, L = this.L; if (p.dead || this.done) return; if (inp.sp) this.degis();
     if (p.bal > 0) p.bal -= dt;
     // ışık sütunları: mavi tavana, pembe yere düşürür
-    for (const q of L.isiklar || []) if (Math.abs(p.x - q.x) < 30 && p.ters !== q.yon) { p.ters = q.yon; p.vy = 60; p.ground = false; p.coy = 0; p.jumping = false; p.slam = 0; p.ride = null; this.emit('ters', p.x, p.y - 40, { yon: q.yon }); }
+    // sağa geçerken kendi yönüne, sola geçerken tersine çevirir: geri dönen de yolunu bulur
+    const ix = p.ix; p.ix = p.x; for (const q of L.isiklar || []) { if (ix == null || Math.abs(p.x - ix) > 200 || (ix < q.x) === (p.x < q.x)) continue; const yon = p.x >= q.x ? q.yon : 1 - q.yon; if (p.ters === yon) continue; p.ters = yon; p.vy = 60; p.ground = false; p.coy = 0; p.jumping = false; p.slam = 0; p.ride = null; this.emit('ters', p.x, p.y - 40, { yon }); }
     if (p.kask <= 0 && !bolge(this, p.x).hava && (u.kt += dt) > 12) { u.kt = 0; p.kask = 1; this.emit('kver', p.x, p.y - 90); }
   };
   S.uzSonra = function (dt) {
@@ -31,11 +32,9 @@
     if ((u.vakit += dt) > .0166) { u.vakit = 0; const q = u.iz[u.iz.length - 1]; if (!q || Math.abs(q[0] - p.x) > 2 || Math.abs(q[1] - p.y) > 2 || !p.ground && q[3]) u.iz.push([p.x, p.y, p.ters, p.ground, p.face, p.vy]);
       const git = u.iz.length > (this.done ? 14 : 24) || u.iz.length > 1 && !e.ground; if (git) { const k = u.iz.length > 60 ? 2 : 1; for (let i = 0; i < k; i++) { const n = u.iz.shift(); if (!n) break; e.vx = (n[0] - e.x) * 60 / k; if (Math.abs(n[0] - e.x) > .5) e.face = Math.sign(n[0] - e.x); e.x = n[0]; e.y = n[1]; e.ters = n[2]; e.ground = n[3]; e.vy = n[5]; } e.run += Math.abs(e.vx) * dt; } else { e.vx = 0; if (Math.abs(p.x - e.x) > 30) e.face = Math.sign(p.x - e.x); } }
     if (this.done) return;
-    // yardım: Gonca tava atar, Zobu yanına sokulanı sersemletir
-    if (u.at <= 0 && !this.boss) { let en = null, ed = 1e9; for (const o of this.ents) { if (o.st !== 'act' || o.pasif || o.d.zararsiz || o.sak) continue; const d = Math.abs(o.x - e.x), y = Math.abs((o.y - o.h / 2) - (e.y - 45)); if ((p.kim ? d < 88 && y < 80 : d > 70 && d < 420 && y < 74) && d < ed) { en = o; ed = d; } } if (en) { e.face = Math.sign(en.x - e.x) || 1; e.vur = 0; u.at = 2.8; if (p.kim) { this.stunEnt(en, e.face * 220, -340); this.emit('esvur', en.x, en.y - en.h / 2); } else { this.tavaAt(e.x, e.y - 50, e.face, 1); } } else u.at = .2; }
+    // yardım: arkadan gelen, yanına sokulanı sersemletir
+    if (u.at <= 0 && !this.boss) { let en = null, ed = 1e9; for (const o of this.ents) { if (o.st !== 'act' || o.pasif || o.d.zararsiz || o.sak) continue; const d = Math.abs(o.x - e.x), y = Math.abs((o.y - o.h / 2) - (e.y - 45)); if (d < 100 && y < 80 && d < ed) { en = o; ed = d; } } if (en) { e.face = Math.sign(en.x - e.x) || 1; e.vur = 0; u.at = 2.8; this.stunEnt(en, e.face * 220, -340); this.emit('esvur', en.x, en.y - en.h / 2); } else u.at = .2; }
   };
-  S.tavaAt = function (x, y, f, es) { const dev = !es && this.p.pazi > 0; this.shots.push({ kind: 'tava', mine: 1, es, dev, x: x + f * 26, y: dev ? y - 14 : y, vx: f * 800, vy: 0, g: 0, r: dev ? 46 : 24, don: f * (dev ? .62 : .74), life: dev ? 1.7 : 1.35, hx: x }); // dev sopa gücü onun elindekini de büyütür
-    this.emit('tavaat', x, y); };
 
   // ───────── kask, sıçrama, uçuş ─────────
   S.uzKoru = function (from) { const p = this.p; if (p.viz > 0) { p.viz = 0; p.inv = 1; p.vy = -620; this.emit('vizdus', p.x, p.y); return true; } if (!(p.kask > 0) || bolge(this, p.x).hava) return false; p.kask = 0; this.uz.kt = 0; p.inv = K.inv; p.slam = 0; p.ctl = .16; p.jumping = false; p.vx = this.L.kayak ? 260 : (p.x < from ? -1 : 1) * 300; p.vy = -380; p.ground = false; this.freeze = .06; this.emit('kpat', p.x, p.ters ? p.y - 14 : p.y - 76); return true; };
@@ -59,14 +58,13 @@
   S.bin = function (e) { const p = this.p; if (p.viz > 0) return false; e.st = 'gone'; p.viz = G.SURE.viz; p.vy = -420; p.jumping = false; p.slam = 0; p.ground = false; p.inv = Math.max(p.inv, .4); this.emit('bindi', p.x, p.y); return true; };
 
   // ───────── silahlar ve güçler ─────────
-  S.silahli = p => p.bumer > 0 || p.yay > 0 || p.isin > 0 || p.kopukt > 0 || p.kim === 1;
+  S.silahli = p => p.bumer > 0 || p.yay > 0 || p.isin > 0 || p.kopukt > 0; // uzaktan vuran ayrı silahlar; yoksa ikisi de elindekiyle vurur
   const firlat0 = S.firlat;
   S.firlat = function (p) {
     const y = p.ters ? p.y - 26 : p.y - 52;
     if (p.isin > 0) { this.shots.push({ kind: 'isin', mine: 1, x: p.x + p.face * 44, y, vx: p.face * 1250, vy: 0, g: 0, r: 14, life: .6 }); this.emit('isinat', p.x + p.face * 40, y); }
     else if (p.kopukt > 0) { this.shots.push({ kind: 'kopukm', mine: 1, x: p.x + p.face * 44, y, vx: p.face * 640, vy: -30, g: 0, r: 22, life: 1 }); this.emit('kopukat', p.x + p.face * 40, y); }
     else if (p.bumer > 0 || p.yay > 0) firlat0.call(this, p);
-    else if (p.kim === 1 && !this.shots.some(s => s.kind === 'tava' && !s.es)) this.tavaAt(p.x, y, p.face, 0);
   };
   S.balonla = function (e) { if (e.st !== 'act' && e.st !== 'stun') return; e.st = 'balon'; e.t = 0; e.vx *= .1; e.act = ''; this.puan(100); this.emit('balonla', e.x, e.y - e.h / 2); };
   S.balonda = function (e, dt) { e.y -= 130 * dt; e.x += Math.sin(e.t * 5) * 30 * dt; if (e.t > 1.25) { this.addCombo(e); this.poof(e); this.emit('balpat', e.x, e.y - e.h / 2); } };
@@ -79,7 +77,6 @@
     const p = this.p, u = this.uz; if (p.dead) return;
     if (p.yorunge > 0) { u.ya = (u.ya || 0) + dt * 5.4; const x = u.yx = p.x + Math.cos(u.ya) * 96, y = u.yy = p.y - 42 + Math.sin(u.ya) * 74; for (const e of this.ents) if (e.st === 'act' && !e.sak && Math.abs(e.x - x) < e.hw + 20 && y > e.y - e.h - 20 && y < e.y + 16) { this.stunEnt(e, Math.sign(e.x - p.x) * 240, -340); this.emit('thud', x, y); } for (const s of this.shots) if (!s.mine && s.kind !== 'dalga' && Math.hypot(s.x - x, s.y - y) < s.r + 26) { s.life = 0; this.emit('pop', s.x, s.y, { kind: s.kind }); } const b = this.boss; if (b && b.open > 0 && (b.yo = (b.yo || 0) - dt) < 0 && Math.abs(b.x - x) < b.hw + 16 && y > b.y - b.h) { b.yo = .8; this.hitBoss(1); } }
     for (const f of this.foods) { if (f.got || f.hidden) continue; const dx = p.x - f.x, dy = p.y - 40 - f.y, d = Math.hypot(dx, dy) || 1; if (p.cekim > 0 && d < 430 && !f.kind.startsWith('dev')) f.mik = 1; if (f.mik) { const v = Math.min(d, 1000 * dt); f.x += dx / d * v; f.y += dy / d * v; f.vy = 0; } }
-    for (const s of this.shots) if (s.kind === 'tava') for (const f of this.foods) if (!f.got && !f.kind.startsWith('dev') && Math.abs(f.x - s.x) < 46 && Math.abs(f.y - s.y) < 52) { if (f.hidden) { f.hidden = false; f.pop = 1; f.vy = -200; f.vx = 0; f.t = 0; this.emit('secret', f.x, f.y); this.puan(200); } f.mik = 1; }
   };
 
   // ───────── uzaylılar ─────────

@@ -31,7 +31,7 @@
       .g(9, 7).e('corap', 4).e('saat', 7).f(2, 1, 'simit', 3).hid(8, 2, 'bal')
       .gap(3).arc(-1, 1, 5)
       .g(16, 5).cp(1).sp(3).box(5, 6, 5).sun(7, 6).f(5, 6, 'nar', 2).e('supurge', 7).e('asirgan', 12).ic(9, 5, 'zkoli').f(10, 1, 'bugday', 4)
-      .g(4, 7).g(11, 9).e('gazete', 5, 3).e('corap', 8).p(3, 3, 5).f(3, 3, 'mantar', 5).kart(5, 3).o(8, 3, 'kalp')
+      .g(4, 7).g(11, 9).e('gazete', 5, 3).e('corap', 8).p(3, 3, 5).f(3, 3, 'mantar', 5).o(8, 3, 'kalp')
       .g(5, 6).g(12, 4).kapi(2, 'b').e('saat', 7).z(9, 'dolap', 'yumurta karpuz+karpuz but').ic(5, 9, 'zcamasir').f(4, 1, 'nar', 4)
       .gap(4).arc(-1, 2, 6)
       .g(10, 5).z(3, 'kaya', 'mantar baklava+baklava').e('corap', 6).f(6, 1, 'simit', 3)
@@ -44,7 +44,7 @@
     { name: 'Eşyaların İzi', theme: 0, sd: 32, sof: 'nar elma kiraz mantar|simit kurabiye yumurta|kebap lahmacun donut|devdonut devburger', make: b => b.b(1)
       .g(12).f(4, 1, 'bugday', 4).e('corap', 9).z(2, 'bavul', 'nar mantar+mantar but')
       .g(8, 6).e('gazete', 4, 3).f(2, 1, 'nar', 4).gap(3).arc(-1, 1, 5)
-      .g(13, 5).tip(1, 'bavul').e('bavul', 7).z(3, 'koli', 'simit cay+simit').p(8, 2, 3).p(10, 4, 3).f(10, 4, 'mantar', 3).kart(11, 4)
+      .g(13, 5).tip(1, 'bavul').e('bavul', 7).z(3, 'koli', 'simit cay+simit').p(8, 2, 3).p(10, 4, 3).f(10, 4, 'mantar', 3)
       .gap(5).cr(0, 0, 2).cr(3, 1, 2).arc(0, 2, 5)
       .g(9, 6).cp(1).e('saat', 6).kapi(4, 'a').f(1, 1, 'bugday', 3)
       .g(12, 4).e('bavul', 4).e('corap', 9).z(7, 'dolap', 'karpuz+karpuz but').sp(2).box(4, 6, 4).f(4, 6, 'baklava', 3).sun(7, 6)
@@ -84,7 +84,7 @@
       .gap(6).mv(0, 0, 2, 2, 0, 3.6).mv(4, 1, 2, 0, 2, 3.6).f(1, 2, 'nar', 4)
       .g(12, 6).e('kaykay', 5).z(8, 'otomat', 'simit cay+cay but').ic(3, 8, 'saksi').ic(10, 8, 'saksi').f(2, 1, 'bugday', 5)
       .g(5, 8).f(1, 1, 'nar', 3).e('guvercin', 3, 3)
-      .g(18, 4).kapi(2, 'b').d(5, 'otobus').f(6, 4, 'bugday', 6).p(13, 6, 3).f(13, 6, 'simit', 3).kart(14, 6).p(9, 7, 3).sun(10, 7).e('asirgan', 16)
+      .g(18, 4).p(0, 2, 1).kapi(2, 'b').d(5, 'otobus').f(6, 4, 'bugday', 6).p(13, 6, 3).f(13, 6, 'simit', 3).p(9, 7, 3).sun(10, 7).e('asirgan', 16)
       .gap(4).cr(0, 1, 2).cr(2, 2, 2).arc(0, 3, 4)
       .g(16, 5).cp(1).gy(4, 0).gy(7, .33).gy(10, .66).f(3, 1, 'mantar', 9).e('kaykay', 14).p(5, 4, 4).f(5, 4, 'nar', 4).o(8, 4, 'kalp')
       .g(20, 4).d(3, 'taksi').d(10, 'tezgah').e('huysuz', 16).f(11, 7, 'baklava', 3).hid(12, 9, 'bal').z(18, 'cop', 'nar+nar simit but')
@@ -110,7 +110,7 @@
       .g(4, 6).gap(3).p(1, 2, 1).f(1, 2, 'nar')
       .g(15, 5).cp(1).kapi(12, 'b').e('kapi', 6).e('asirgan', 9).d(2, 'raf').f(3, 2, 'mantar', 2).f(5, 1, 'bugday', 5)
       .gap(4).mv(0, 1, 2, 2, 0, 3.4).arc(-1, 3, 6, 'nar')
-      .g(18, 4).e('araba', 5).e('parfum', 10).z(8, 'otomat', 'cay+cay simit but').bant(11, 6, -160).f(2, 1, 'bugday', 8).p(4, 3, 3).kart(5, 3).p(8, 5, 3).o(9, 5, 'kalp')
+      .g(18, 4).e('araba', 5).e('parfum', 10).z(8, 'otomat', 'cay+cay simit but').bant(11, 6, -160).f(2, 1, 'bugday', 8).p(4, 3, 3).p(8, 5, 3).o(9, 5, 'kalp')
       .g(18, 5).z(3, 'kasa', 'bozuk+bozuk banknot cuzdan').d(6, 'agac').end(11, 'kulube')
       .oda(16, b => b.roof(3).g(9, 4).kapi(2, 'a').f(4, 1, 'nar', 4).z(7, 'koli', 'bozuk+bozuk banknot').g(9, 6).d(2, 'raf').e('araba', 6).f(3, 2, 'mantar', 2)
         .gap(4).mv(0, 0, 2, 2, 0, 3.4).arc(-1, 2, 6).g(10, 5).bant(2, 5, 140).e('kamera', 6, 5).p(3, 3, 3).sun(4, 3).z(9, 'gizli', 'kulce+cuzdan', 1)
@@ -123,7 +123,7 @@
       .g(14, 4).e('kedi', 6).d(8, 'tezgah').e('marti', 4, 4).f(9, 8, 'mantar', 3).z(2, 'kasa', 'nar+nar elma')
       .gap(4).arc(-1, 4, 6)
       .g(16, 5).e('karpuz', 8).e('karpuz', 12).tip(1, 'karpuz').f(2, 1, 'bugday', 4).z(5, 'kasa2', 'portakal+portakal karpuz but').d(10, 'heykel').d(12, 'bank')
-      .g(20, 4).cp(1).d(3, 'tezgah').d(9, 'tezgah').p(14, 7, 4).f(4, 7, 'nar', 3).f(10, 8, 'nar', 3).f(14, 7, 'baklava', 4).kart(15, 7).sun(17, 9).e('kedi', 15).e('marti', 7, 7)
+      .g(20, 4).cp(1).d(3, 'tezgah').d(9, 'tezgah').p(14, 7, 4).f(4, 7, 'nar', 3).f(10, 8, 'nar', 3).f(14, 7, 'baklava', 4).sun(17, 9).e('kedi', 15).e('marti', 7, 7)
       .gap(3).p(1, 2, 1).f(1, 2, 'simit')
       .g(12, 6).kapi(3, 'a').e('kedi', 8).z(10, 'simit', 'simit+simit cay+cay but').f(5, 1, 'bugday', 3)
       .gap(6).e('balik', 1).e('balik', 4).mv(1, 0, 2, 2, 0, 3.8).arc(0, 2, 6)
@@ -161,7 +161,7 @@
       .gap(3).arc(-1, 1, 5)
       .g(18, 5).z(3, 'foto', 'zarf banknot+banknot cuzdan').d(5, 'masa').d(6, 'ekran', 1).e('zimba', 8).f(4, 1, 'bugday', 4).end(13, 'kulube')
       .oda(11, b => b.roof(3).g(9, 4).kapi(2, 'a').f(4, 1, 'nar', 4).z(7, 'koli', 'zarf+zarf banknot').g(8, 6).e('yazici', 5).d(1, 'raf').f(1, 2, 'mantar', 3)
-        .gap(4).cr(0, 0, 2).cr(2, 1, 2).arc(0, 2, 4).g(11, 5).e('sandalye', 6).p(2, 3, 3).kart(3, 3).p(6, 5, 3).sun(7, 5).z(9, 'gizli', 'kulce+cuzdan', 1).g(9, 4).bant(1, 5, -140).e('zimba', 4).o(2, 1, 'can').f(3, 1, 'simit', 3).kapi(7, 'b')) },
+        .gap(4).cr(0, 0, 2).cr(2, 1, 2).arc(0, 2, 4).g(11, 5).e('sandalye', 6).p(2, 3, 3).p(6, 5, 3).sun(7, 5).z(9, 'gizli', 'kulce+cuzdan', 1).g(9, 4).bant(1, 5, -140).e('zimba', 4).o(2, 1, 'can').f(3, 1, 'simit', 3).kapi(7, 'b')) },
     // 10. Canavar: Sunum
     { name: 'Bitmeyen Toplantı', theme: 0, sd: 40, sof: 'cay simit|simit|donut|devdonut', make: b => b.b(18).arena('sunum', b => b.p(3, 2, 4).p(9, 4, 6).p(17, 2, 4).f(10, 4, 'nar', 4)) },
     // 11. Banka: maaşı kendi çekmeye kalkar
@@ -169,7 +169,7 @@
       .g(14).tip(3, 'maas').f(5, 1, 'bugday', 6).z(12, 'atm', 'bozuk+bozuk banknot+banknot')
       .g(15, 5).tip(1, 'kamera').e('kamera', 8, 6).f(3, 1, 'nar', 8).e('para', 12).e('para', 10)
       .gap(3).arc(-1, 1, 5)
-      .g(16, 4).e('atm', 9).d(4, 'kasa').f(2, 1, 'bugday', 5).p(5, 3, 4).f(5, 3, 'nar', 4).kart(6, 3).e('para', 13).z(14, 'cuval', 'bozuk+bozuk+bozuk banknot')
+      .g(16, 4).e('atm', 9).d(4, 'kasa').f(2, 1, 'bugday', 5).p(5, 3, 4).f(5, 3, 'nar', 4).e('para', 13).z(14, 'cuval', 'bozuk+bozuk+bozuk banknot')
       .g(4, 6).f(1, 1, 'mantar', 2)
       .g(16, 4).cp(1).bant(3, 9, 170).f(3, 1, 'bugday', 9).ic(5).ic(8).ic(11).p(4, 4, 7).f(4, 4, 'simit', 6).sun(10, 6).e('kamera', 13, 6)
       .gap(5).mv(0, 0, 2, 3, 0, 3.8).arc(0, 2, 5, 'nar')
@@ -191,7 +191,7 @@
       .g(18, 4).d(2, 'taksi').d(8, 'otobus').f(3, 2, 'nar', 3).f(9, 4, 'bugday', 6).e('fatura', 7, 6).e('misir', 14)
       .gap(4).p(-1, 5, 4).f(-1, 5, 'mantar', 4).mv(0, 1, 2, 2, 0, 3.6)
       .g(14, 5).cp(1).e('gozluk', 6).e('gozluk', 11).z(3, 'otomat', 'misir+misir simit').f(5, 1, 'bugday', 5).p(8, 3, 4).f(8, 3, 'nar', 3)
-      .g(20, 4).tip(1, 'fatura').d(5, 'sinema').f(6, 3, 'nar', 6).e('fatura', 4, 4).e('misir', 16).p(14, 6, 4).f(14, 6, 'baklava', 4).kart(15, 6).sun(17, 8)
+      .g(20, 4).tip(1, 'fatura').d(5, 'sinema').f(6, 3, 'nar', 6).e('fatura', 4, 4).e('misir', 16).p(14, 6, 4).f(14, 6, 'baklava', 4).sun(17, 8)
       .gap(3).arc(-1, 2, 5)
       .g(14, 6).kapi(3, 'a').e('misir', 7).e('huysuz', 10).f(5, 1, 'bugday', 5)
       .g(16, 4).cp(1).sp(2).box(4, 6, 4).f(4, 6, 'simit', 4).d(9, 'taksi').f(10, 2, 'mantar', 3).z(7, 'kulube', 'bozuk+bozuk banknot cuzdan').e('fatura', 12, 4).o(5.5, 8, 'torba')
@@ -211,7 +211,7 @@
       .g(19).d(2, 'durakplaj').d(12, 'muzik').tip(4, 'tatil').f(5, 1, 'bugday', 5).z(16, 'palmiye', 'nar karpuz+nar')
       .g(14, 4).e('yengec', 6).e('sezlong', 10).tip(7, 'sezlong').f(3, 1, 'nar', 5)
       .gap(4).e('balik', 1.5).arc(-1, 2, 6)
-      .g(18, 5).d(4, 'sems').f(5, 7, 'mantar', 3).e('yengec', 9).e('yengec', 13).z(11, 'kum', 'simit+simit but').p(9, 7, 4).f(9, 7, 'baklava', 4).kart(10, 7)
+      .g(18, 5).d(4, 'sems').f(5, 7, 'mantar', 3).e('yengec', 9).e('yengec', 13).z(11, 'kum', 'simit+simit but').p(9, 7, 4).f(9, 7, 'baklava', 4)
       .g(12, 4).cp(1).e('sezlong', 5).e('marti', 7, 4).z(9, 'dolap', 'dondurma+dondurma karpuz').f(2, 1, 'bugday', 6)
       .gap(8).e('balik', 1).e('balik', 6).mv(0, 0, 2, 2, 0, 3.6).mv(5, 0, 2, 1.5, 0, 3.6).arc(1, 2, 6, 'nar').sun(4, 5)
       .g(12, 5).kapi(3, 'a').e('yengec', 8).f(5, 1, 'bugday', 4)
@@ -236,7 +236,7 @@
       .g(16, 5).cp(1).d(3, 'taksi').e('huysuz', 12).e('bulut', 7, 6).f(4, 2, 'mantar', 3).p(9, 4, 4).f(9, 4, 'nar', 4)
       .g(5, 7).e('guvercin', 3, 3).gap(5).cr(0, 0, 2).cr(3, 1, 2).arc(0, 2, 5)
       .g(18, 5).e('kaykay', 6).e('kaykay', 13).gy(4, 0).gy(9, .5).z(16, 'posta', 'zarf+zarf banknot').f(3, 1, 'bugday', 10)
-      .g(20, 4).cp(1).o(7, 1, 'yay').d(2, 'taksi').d(8, 'otobus').e('fatura', 5, 5).e('bulut', 13, 7).f(9, 4, 'nar', 6).p(15, 6, 3).f(15, 6, 'baklava', 3).kart(16, 6).sun(12, 7).p(11, 7, 3).e('huysuz', 18)
+      .g(20, 4).cp(1).o(7, 1, 'yay').d(2, 'taksi').d(8, 'otobus').e('fatura', 5, 5).e('bulut', 13, 7).f(9, 4, 'nar', 6).p(15, 6, 3).f(15, 6, 'baklava', 3).sun(12, 7).p(11, 7, 3).e('huysuz', 18)
       .gap(4).mv(0, 2, 2, 2, 0, 3.2).arc(-1, 3, 6)
       .g(12, 6).kapi(3, 'a').e('yazici', 8).f(5, 1, 'bugday', 3).ic(10, 8, 'saksi')
       .g(16, 4).sp(2).box(4, 6, 5).f(4, 6, 'simit', 5).e('zimba', 7).e('sandalye', 12).z(10, 'kulube', 'bozuk+bozuk cay cuzdan').ic(14, 9, 'saksi').f(9, 1, 'nar', 5)
@@ -278,8 +278,6 @@
   const YOL = [4, 5, 4, 5, 6, 5, 4, 5, 4, 6, 7, 5, 4, 4, 6, 8], BOL = { 0: 0, 2: 8, 3: 7, 5: 14, 6: 15, 8: 20, 9: 11, 10: 16, 11: 10, 12: 12, 14: 13, 15: 19 }, SUS = { 3: 'taksi', 4: 'agac', 6: 'tezgah', 8: 'bank', 11: 'taksi', 12: 'sems', 14: 'trafik' };
   G.SAHNE.harita2 = { name: '', theme: 0, sd: 47, make: b => { b.b(0).g(4, 4); b.duraklar = []; b.ilk = ILK; YOL.forEach((h, i) => { if (i && BOL[i] != null) b.b(BOL[i]); b.g(9, h); const x = b.X(4); b.duraklar.push(x); b.cps.push({ x: x + 70, y: b.Y(0) }); if (SUS[i]) b.d(6, SUS[i]); }); b.g(6, 4); return b; } };
   // kartpostallar: durak → Zobu'nun yazdığı. Onu saklı posta kutularından, altısı canavarlardan çıkar
-  Object.assign(G.SIPARIS, { 12: ['yumurta', 12], 13: ['kurabiye', 9], 15: ['cay', 12], 16: ['cuzdan', 4], 18: ['portakal', 8], 20: ['zarf', 6], 22: ['cuzdan', 5], 23: ['dondurma', 10], 24: ['ananas', 8], 26: ['simit', 10] });
-  Object.assign(G.KART, { 12: 'Gökten makine yağdı. Şapkanı tak, ben kafamla tuttum.', 13: 'Eşyaların izindeyim. Dönüş yolunu çorapla işaretledim.', 14: 'Trene bindim. Önce o beni ısırdı, sonra ben onu.', 15: 'Burada herkes taşın içinde oturuyor. Kapıyı bulamadım.', 16: 'Merdiven yürüyor, ben duruyorum. Burayı sevdim.', 17: 'Maçta gol attım, sonra topu yedim. Tadı lastik.', 18: 'Pazarda karpuz seçtim. Karpuz da beni seçti.', 19: 'Tıraş oldum. Akşama yine çıktı, parayı geri vermediler.', 20: 'İşe vapurla gidiyorum. Bir martı simidime ortak oldu.', 21: 'Toplantıdayım. Niye olduğunu kimse bilmiyor.', 22: 'Maaşımı aldım, sakladım. Nereye, bilmiyorum.', 23: 'Ailece sinemaya gittik. Perdeyi ısırmak yasakmış.', 24: 'Deniz tuzluymuş. Biraz havuç atsak çorba olur.', 25: 'Telefonu kapattım. Sopayla.', 26: 'Yine pazartesi. Geçen haftaki de pazartesiydi.', 27: 'Müdürün içi boşmuş. Kravatını hatıra aldım.' });
   // iki son. 1: vadide, mağaranın önündeki masadan çalışır. 2: gece sokağından metroya biner, vadide iner. ek: sahnede görünen canavarların çizimleri
   G.SAHNE.ac1 = { name: '', theme: 0, sd: 48, make: b => { b.b(0).g(17, 4).g(20, 4); b.ek = ['solen']; return b; } }; // iki sezonun açılış sahneleri
   G.SAHNE.ac2 = { name: '', theme: 0, sd: 48, make: b => { b.b(0).g(17, 4).g(20, 4); b.ek = ['sehir', 'solen']; return b; } };

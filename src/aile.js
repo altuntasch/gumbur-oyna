@@ -23,8 +23,12 @@
     if (g.tur !== 'elizi') return he0(c, g, dolu); const s = G.sim, t = s && s.done ? s.done.t : -1; c.save(); c.translate(g.x, g.y - 150); A.glow(c, 0, 0, 260, '#ffb060', .3); c.fillStyle = 'rgba(64,38,26,.72)'; c.fillRect(-150, -84, 300, 168); for (const [x, y, b, a] of ESKI) el(c, x, y, b, a, 1, .45);
     if (t > .5 || g.eski) el(c, -24, 18, 1, -.12); if (G.IKI && t > 1) el(c, 34, 12, .86, .14, -1); c.scale(1.25, 1.25); kare(c, 'cocuk', 'cerceve'); c.restore();
   };
-  // ───────── Gonca'nın elindeki ───────── M.gsopa: 'gtava' kendi tavası, ötekiler Zobu'nun sopalarından. Fırlatır, geri gelir; dev sopa gücü onu da büyütür
-  M.gsopa = 'gtava'; const ad = () => 's-' + (M.gsopa === 'gtava' ? 'tava' : M.gsopa), kar = i => G.GIYSI.o[ad() + i] || V.kare.sopa[ad() + i];
-  M.gTut = (c, p, kos) => { const k = p.pazi > 0 ? 1.7 + (p.pazi < 2 ? Math.sin(A.time * 20) * .2 : 0) : 1, i = !p.ground ? 4 : k > 1 ? 3 : 5; c.save(); c.translate(kos ? 15 : 13, kos ? -34 : -32); c.scale(k * .92, k * .92); if (p.ground && kos) c.rotate(Math.sin(p.run / 19) * .1); kare(c, 'sopa', ad() + i, 1); c.restore(); };
-  M.gUcan = (c, s) => { const i = (Math.floor(A.time * 34) % 24 + 24) % 24, n = s.vx < 0 ? 23 - i : i, f = kar(n), k = (s.dev ? 1.7 : 1) * .92, u = 2 * (f[4] || 1) * k; c.save(); c.translate(s.x - (f[2] / 2 - f[5]) * u, s.y - (f[3] / 2 - f[6]) * u); c.scale(k, k); kare(c, 'sopa', ad() + n, 1); c.restore(); };
+  // ───────── Gonca'nın elindeki ───────── M.gsopa: 'gtava' kendi tavası, ötekiler Zobu'nun sopalarından. Zobu gibi savurur, elinden çıkmaz; dev sopa gücü onu da büyütür
+  // VUR: [süre, kare açısı (0 yukarı, 6 ileri, 24 tam tur), elin x ve y'si]; ilk ikisi kolun geriye gittiği duruş
+  const VUR = [[.035, 18, 24, -54], [.07, 21, 27, -56], [.095, 1, 42, -57], [.125, 4, 43, -56], [.16, 7, 43, -55], [.2, 8, 43, -55], [.28, 7, 43, -55]];
+  M.gsopa = 'gtava'; const ad = () => 's-' + (M.gsopa === 'gtava' ? 'tava' : M.gsopa);
+  M.gTut = (c, p, kos) => {
+    const k = p.pazi > 0 ? 1.7 + (p.pazi < 2 ? Math.sin(A.time * 20) * .2 : 0) : 1, v = p.atk < .28 && VUR.find((q, n) => p.atk < q[0] && (p.ground || n > 1)), i = v ? v[1] : !p.ground ? 4 : k > 1 ? 3 : 5; c.save(); if (v) c.translate(v[2], v[3]); else c.translate(kos ? 15 : 13, kos ? -34 : -32);
+    c.scale(k * .92, k * .92); if (!v && p.ground && kos) c.rotate(Math.sin(p.run / 19) * .1); kare(c, 'sopa', ad() + i, 1); c.restore();
+  };
 })(globalThis.GB = globalThis.GB || {});

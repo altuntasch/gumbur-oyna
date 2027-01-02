@@ -9,7 +9,7 @@
   const gon = M.gon = (c, p, o) => {
     const t = A.time, a = p.atk, h = Math.abs(p.vx); let n; if (p.dead || p.ctl > 0 && p.inv > .5) n = 'ucb'; else if (o.win) n = 'sel' + say(4, t * 1.6); else if (a < .28 && p.ground) n = a < .07 ? 'ata' : 'atb'; else if (a < .28) n = 'atb'; else if (!p.ground) n = p.asili ? 'as_' : p.vy < -240 ? 'cik' : say(2, t * 3) ? 'uca' : 'ucb'; else n = h > 45 ? 'kos' + say(4, p.run / 118) : 'bek' + say(4, t * .7);
     c.save(); c.translate(p.x, p.y + 2); c.scale(p.face * (o.sx || 1), o.sy || 1); if (p.slam > .13) c.rotate(.3); M.gonca(c, n, undefined);
-    if (a >= .28 || p.isin > 0 || p.kopukt > 0 || p.tokmak > 0) { const k = M.eldeki(p); if (k) { c.save(); c.translate(26, -44); M.elde(c, p, a); } else if (!(G.sim.shots || []).some(s => s.kind === 'tava' && !s.es === !p.es)) M.gTut(c, p, h > 45); }
+    { const k = M.eldeki(p); if (k) { if (a >= .28 || p.isin > 0 || p.kopukt > 0 || p.tokmak > 0) { c.save(); c.translate(26, -44); M.elde(c, p, a); } } else M.gTut(c, p, h > 45); }
     c.restore();
   };
   // ───────── köpük kask ─────────
@@ -87,10 +87,10 @@
     return tz0(c, q);
   };
   // ───────── atılanlar ─────────
-  const DN = { tava: 16, peynir: 7, boya: 6, corba: 0, catalf: 9, kasikf: 9, ag: 5 }, IS = { isin: '#8cffd0', zirt: '#ff9a4a', kopukm: '#c8f4ff', kop: '#c8f4ff', tava: '#ffe08a', peynir: '#ffd84a', ag: '#d8ecf4', boya: '#ff8ad0', corba: '#ffb040', catalf: '#e8eef8', kasikf: '#e8eef8' }, AD = { catalf: 'a-catal', kasikf: 'a-kasikf' };
+  const DN = { peynir: 7, boya: 6, corba: 0, catalf: 9, kasikf: 9, ag: 5 }, IS = { isin: '#8cffd0', zirt: '#ff9a4a', kopukm: '#c8f4ff', kop: '#c8f4ff', peynir: '#ffd84a', ag: '#d8ecf4', boya: '#ff8ad0', corba: '#ffb040', catalf: '#e8eef8', kasikf: '#e8eef8' }, AD = { catalf: 'a-catal', kasikf: 'a-kasikf' };
   const at0 = M.sehirAtis; M.sehirAtis = (c, s) => {
-    const r = IS[s.kind]; if (!r) return at0(c, s); const t = A.time, dost = s.zar && !s.mine; A.glow(c, s.x, s.y, dost ? 70 + 10 * Math.sin(t * 12) : s.mine ? 50 : 40, dost ? '#8cffd0' : s.mine && s.kind !== 'tava' && s.kind !== 'kopukm' && s.kind !== 'isin' ? '#ffe6a0' : r, dost ? .9 : .6);
-    if (s.kind === 'tava') { M.gUcan(c, s); return true; } c.save(); c.translate(s.x, s.y); if (s.kind === 'isin' || s.kind === 'zirt') { c.rotate(Math.atan2(s.vy, s.vx)); c.scale(1.25, 1.25); } else if (DN[s.kind]) c.rotate(Math.floor(t * DN[s.kind]) * .785 * (s.vx < 0 ? -1 : 1)); if (s.kind === 'kop' || s.kind === 'kopukm') { const k = 1 + Math.sin(t * 9 + s.x * .02) * .07; c.scale(k, 2 - k); } if (s.kind === 'kasikf') { c.translate(0, -36); c.scale(1, 1); kare(c, U, 'kasikd'); } else kare(c, U, AD[s.kind] || 'a-' + s.kind); c.restore(); return true;
+    const r = IS[s.kind]; if (!r) return at0(c, s); const t = A.time, dost = s.zar && !s.mine; A.glow(c, s.x, s.y, dost ? 70 + 10 * Math.sin(t * 12) : s.mine ? 50 : 40, dost ? '#8cffd0' : s.mine && s.kind !== 'kopukm' && s.kind !== 'isin' ? '#ffe6a0' : r, dost ? .9 : .6);
+    c.save(); c.translate(s.x, s.y); if (s.kind === 'isin' || s.kind === 'zirt') { c.rotate(Math.atan2(s.vy, s.vx)); c.scale(1.25, 1.25); } else if (DN[s.kind]) c.rotate(Math.floor(t * DN[s.kind]) * .785 * (s.vx < 0 ? -1 : 1)); if (s.kind === 'kop' || s.kind === 'kopukm') { const k = 1 + Math.sin(t * 9 + s.x * .02) * .07; c.scale(k, 2 - k); } if (s.kind === 'kasikf') { c.translate(0, -36); c.scale(1, 1); kare(c, U, 'kasikd'); } else kare(c, U, AD[s.kind] || 'a-' + s.kind); c.restore(); return true;
   };
   // ───────── bölüm sonu ─────────
   const HE = { isinla: ['isinyer'], kapsul: ['magara', 23], bayrak: ['kraterb'], kapi26: ['magara', 23], meydan: ['magara', 33], tava: ['tavab'], muze: ['magara', 23], kovan: ['magara', 30], tahtkapi: ['magara', 31] };

@@ -2,8 +2,8 @@
 // Zobu'nun geçtiği yolu yatayda ARA kadar geriden izler; boşlukta durmaz, çok geride kalırsa yanına gelir.
 (function (G) {
   const ARA = 78, HIZ = 330;
-  G.DOSTLAF = { tas: ['...', '. . .', 'Kaya bir şey demedi'], koyun: ['Üşüyorum!', 'Mee!', 'Botların tanıdık geliyor'], yavru: ['Cik!', 'Cik cik?', 'Gurk!'], corap: ['Eşimi gördün mü?', 'Sol muyum, sağ mı?', 'Yıkanmak yok!'] };
-  G.DOSTVUR = { tas: 'Tok!', koyun: 'Mee!', yavru: 'Cik!', corap: 'Nazik ol!' };
+  G.DOSTLAF = { yavru: ['Cik!', 'Cik cik?', 'Gurk!'] };
+  G.DOSTVUR = { yavru: 'Cik!' };
   G.Dost = class {
     constructor(tur, p, gy) { this.tur = tur; this.gy = gy; this.laf = 0; this.sus = 6; this.koy(p); }
     koy(p) { // yanında yer varsa bir adım gerisine

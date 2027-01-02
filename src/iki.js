@@ -1,5 +1,5 @@
 // GÜMBÜR — iki kişilik oyun: aynı ekranda iki kahraman. core.js'e eklenir, DOM çağırmaz. G.IKI açıkken kurulan bölüm iki kişiliktir; kapalıyken buradaki hiçbir şey çalışmaz.
-// p1 taş kırar, p2 tava atar ve havada bir daha zıplar. Adımın içinde this.p o an sırası gelendir, adım bitince hep p1'dir.
+// p1 taş kırar, p2 havada bir daha zıplar; ikisi de elindekiyle vurur. Adımın içinde this.p o an sırası gelendir, adım bitince hep p1'dir.
 // Canlar, yemek ve puan ortak; kalpler ayrı. Biri bayılınca öteki ayaktaysa birazdan onun yanında kalkar. İkisi birden bayılırsa bir can gider.
 // Tek araçlı bölümlerde (kazan, tava, UFO) ikinci oyuncu kurulmaz: this.ortak, iki kol aynı aracı kullanır.
 (function (G) {

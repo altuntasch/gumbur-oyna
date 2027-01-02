@@ -1,6 +1,6 @@
 // GÜMBÜR — ses efektleri, tamamen kodla. Müzik muzik.js içinde.
 (function (G) {
-  let ac, master, mus, sfx, noise, timer, calan = null, mz = null, on = { m: true, s: true }, icerde = false, sus = null, son = [0, 0], donuk = false;
+  let bekler = [], onT = 0, ac, master, mus, sfx, noise, timer, calan = null, mz = null, on = { m: true, s: true }, icerde = false, sus = null, son = [0, 0], donuk = false;
   // iPhone web sesini zil sesi sayar, sessiz modda keser. Oyun kendini "medya" diye tanıtır; eski iOS için aynı işi sessizce dönen bir ses öğesi yapar
   const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
   function kanal() {
@@ -24,6 +24,8 @@
     set(o) { Object.assign(on, o); if (ac) { kanal(); mus.gain.value = on.m ? .5 * on.m ** 1.5 : 0; sfx.gain.value = on.s ? .6 * on.s ** 1.5 : 0; } },
     pause(p) { if (sus) p ? sus.pause() : kanal(); son = [0, 0]; if (ac) p ? ac.suspend().catch(() => {}) : ac.resume().catch(() => {}); },
     music(k) { k = String(k); if (calan === k) return; calan = k; if (mz) mz.cal(k, ac.currentTime + .15); },
+    // sıradaki parçalar: daha çalmadan, boş zamanda üretilir
+    sirada(...L) { bekler = L.map(String); if (!onT) onT = setInterval(() => { if (!bekler.length) { clearInterval(onT); onT = 0; } else if (G.Muzik.hazirla(bekler[0], mz && !mz.calar() ? 1 : 4)) bekler.shift(); }, 32); },
     magara(v) { icerde = v; if (mz) mz.magara(v); }, // mağarada davullar susar, yankı büyür
     durum: () => ({ ac: ac ? ac.state : 'yok', t: ac ? ac.currentTime : 0, sus: !!sus && !sus.paused, donuk }),
     play(k, o = {}) { if (ac && on.s && FX[k]) FX[k](ac.currentTime, o); },
